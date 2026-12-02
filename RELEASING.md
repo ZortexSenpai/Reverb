@@ -60,7 +60,10 @@ GitHub's "latest" never points at a draft or a pre-release, and that is
 the only thing keeping both away from listeners; the app doesn't filter
 them itself. `latest.json` points each platform at its file through the
 GitHub API (`api.github.com/repos/…/releases/assets/<id>`), and the app
-checks every download's signature before installing it.
+checks every download's signature before installing it. It installs an
+`.rpm` with `pkexec rpm -U --nosignature`: the `.rpm` has no OpenPGP
+signature, which RPM 6 refuses by default
+(`docs/adr/0005-rpm-updates-skip-rpm-signature-check.md`).
 
 ### Where the version lives
 
@@ -272,3 +275,10 @@ Answers from updating a real install 1.0.0 → 1.0.1 on each OS (#10).
   - *Not yet tested.*
 - **Linux (.deb / .rpm):** is the `pkexec` password prompt acceptable?
   - *Not yet tested.*
+- **Linux (.rpm, Fedora's RPM 6 with signature checking enforced):** releases up to 1.5.0
+  can't update themselves. Their updater runs a plain `rpm -U`, which
+  refuses the unsigned package after the password prompt (`package … does
+  not verify: no signature`). Those installs have to take one release by
+  hand (`sudo dnf install ./Reverb-<version>-1.x86_64.rpm`); the release
+  after 1.5.0 and everything since update in the app. Found on Fedora 45
+  with RPM 6.1.

@@ -37,5 +37,9 @@ serde_json.workspace = true
 thiserror.workspace = true
 log.workspace = true
 
+[target.'cfg(target_os = "linux")'.dependencies]
+# The private directory an .rpm update is written to before rpm installs it.
+tempfile = "3"
+
 [dev-dependencies]
 tempfile = "3"

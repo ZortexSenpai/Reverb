@@ -14,6 +14,8 @@ pub enum ReverbError {
     State(String),
     #[error("{0}")]
     HqPlayer(String),
+    #[error("{0}")]
+    Update(String),
 }
 
 impl ReverbError {
@@ -30,6 +32,7 @@ impl ReverbError {
             ReverbError::Io(_) => "io",
             ReverbError::State(_) => "state",
             ReverbError::HqPlayer(_) => "hqplayer",
+            ReverbError::Update(_) => "update",
         }
     }
 }

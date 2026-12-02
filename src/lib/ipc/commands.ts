@@ -43,6 +43,7 @@ import type {
   StatsRange,
   StatsSummary,
 } from "../subsonic/types";
+import type { UpdateInfo } from "../updater/updateController";
 
 type NoArgs = Record<string, never>;
 
@@ -216,6 +217,14 @@ export interface CommandMap {
   hqplayer_discover: { args: NoArgs; result: DiscoveredHqPlayer[] };
   queue_save_snapshot: { args: { snapshot: unknown }; result: void };
   queue_load_snapshot: { args: NoArgs; result: unknown };
+
+  // updates
+  /** Ask the update endpoint for a newer release; null when this is the newest. */
+  update_check: { args: NoArgs; result: UpdateInfo | null };
+  /** Download the release the last check found, and check its signature. */
+  update_download: { args: NoArgs; result: void };
+  /** Install the downloaded release. Relaunch afterwards to run it. */
+  update_install: { args: NoArgs; result: void };
 }
 
 export function cmd<K extends keyof CommandMap>(

@@ -33,9 +33,11 @@ pub fn run() {
                 .level_for("discord_rich_presence", log::LevelFilter::Error)
                 .build(),
         )
-        // Self-update from GitHub releases, and the relaunch into the new
-        // version. The frontend's update controller decides when.
+        // Self-update from GitHub releases (driven by commands::update), and
+        // the relaunch into the new version. The frontend's update controller
+        // decides when.
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .manage(commands::update::PendingUpdate::default())
         .plugin(tauri_plugin_process::init())
         // External links (release notes, the release page) open in the browser.
         .plugin(tauri_plugin_opener::init())
@@ -207,6 +209,9 @@ pub fn run() {
             commands::settings::queue_load_snapshot,
             commands::hqplayer::hqplayer_probe,
             commands::hqplayer::hqplayer_discover,
+            commands::update::update_check,
+            commands::update::update_download,
+            commands::update::update_install,
         ])
         .build(tauri::generate_context!())
         .expect("error while building Reverb")

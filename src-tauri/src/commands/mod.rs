@@ -8,3 +8,4 @@ pub mod player;
 pub mod services;
 pub mod settings;
 pub mod stats;
+pub mod update;

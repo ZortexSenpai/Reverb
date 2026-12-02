@@ -2,7 +2,7 @@
 
 Reverb itself is licensed under the GNU General Public License v3.0 (see `LICENSE`). It bundles the third-party components listed here, whose licences require that their copyright notices and terms travel with any distributed build.
 
-This file is generated — run `python3 scripts/gen-third-party.py` after changing dependencies. It covers 552 Rust crates (`cargo tree -e normal`, all targets) and 16 npm packages (runtime `dependencies`). Build-only tooling is excluded because it contributes no code to the shipped binary.
+This file is generated — run `python3 scripts/gen-third-party.py` after changing dependencies. It covers 552 Rust crates (`cargo tree -e normal`, all targets) and 15 npm packages (runtime `dependencies`). Build-only tooling is excluded because it contributes no code to the shipped binary.
 
 ## Source availability for MPL-2.0 components
 
@@ -593,7 +593,6 @@ The Mozilla Public License 2.0 requires that recipients of a binary be told how 
 - @tauri-apps/plugin-opener 2.7.2 — MIT OR Apache-2.0
 - @tauri-apps/plugin-process 2.4.0 — MIT OR Apache-2.0
 - @tauri-apps/plugin-store 2.4.4 — MIT OR Apache-2.0
-- @tauri-apps/plugin-updater 2.14.0 — MIT OR Apache-2.0
 - lucide-react 1.28.0 — ISC
 - markdown-to-jsx 9.10.3 — MIT
 - motion 13.0.0 — MIT
@@ -2866,40 +2865,6 @@ ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation a
 
 ### 10. Applies to 8 package(s)
 
-- @tauri-apps/plugin-opener 2.7.2 (MIT OR Apache-2.0)
-- @tauri-apps/plugin-process 2.4.0 (MIT OR Apache-2.0)
-- @tauri-apps/plugin-store 2.4.4 (MIT OR Apache-2.0)
-- @tauri-apps/plugin-updater 2.14.0 (MIT OR Apache-2.0)
-- tauri-plugin-log 2.9.0 (Apache-2.0 OR MIT)
-- tauri-plugin-opener 2.7.2 (Apache-2.0 OR MIT)
-- tauri-plugin-process 2.4.0 (Apache-2.0 OR MIT)
-- tauri-plugin-updater 2.14.0 (Apache-2.0 OR MIT)
-
-```
-SPDXVersion: SPDX-2.1
-DataLicense: CC0-1.0
-PackageName: tauri
-DataFormat: SPDXRef-1
-PackageSupplier: Organization: The Tauri Programme in the Commons Conservancy
-PackageHomePage: https://tauri.app
-PackageLicenseDeclared: Apache-2.0
-PackageLicenseDeclared: MIT
-PackageCopyrightText: 2019-2022, The Tauri Programme in the Commons Conservancy
-PackageSummary: <text>Tauri is a rust project that enables developers to make secure
-and small desktop applications using a web frontend.
-                </text>
-PackageComment: <text>The package includes the following libraries; see
-Relationship information.
-                </text>
-Created: 2019-05-20T09:00:00Z
-PackageDownloadLocation: git://github.com/tauri-apps/tauri
-PackageDownloadLocation: git+https://github.com/tauri-apps/tauri.git
-PackageDownloadLocation: git+ssh://github.com/tauri-apps/tauri.git
-Creator: Person: Daniel Thompson-Yvetot
-```
-
-### 11. Applies to 8 package(s)
-
 - android_system_properties 0.1.6 (MIT OR Apache-2.0)
 - nanoid 6.0.1 (MIT)
 - phf 0.13.1 (MIT)
@@ -2938,6 +2903,39 @@ FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
 COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+### 11. Applies to 7 package(s)
+
+- @tauri-apps/plugin-opener 2.7.2 (MIT OR Apache-2.0)
+- @tauri-apps/plugin-process 2.4.0 (MIT OR Apache-2.0)
+- @tauri-apps/plugin-store 2.4.4 (MIT OR Apache-2.0)
+- tauri-plugin-log 2.9.0 (Apache-2.0 OR MIT)
+- tauri-plugin-opener 2.7.2 (Apache-2.0 OR MIT)
+- tauri-plugin-process 2.4.0 (Apache-2.0 OR MIT)
+- tauri-plugin-updater 2.14.0 (Apache-2.0 OR MIT)
+
+```
+SPDXVersion: SPDX-2.1
+DataLicense: CC0-1.0
+PackageName: tauri
+DataFormat: SPDXRef-1
+PackageSupplier: Organization: The Tauri Programme in the Commons Conservancy
+PackageHomePage: https://tauri.app
+PackageLicenseDeclared: Apache-2.0
+PackageLicenseDeclared: MIT
+PackageCopyrightText: 2019-2022, The Tauri Programme in the Commons Conservancy
+PackageSummary: <text>Tauri is a rust project that enables developers to make secure
+and small desktop applications using a web frontend.
+                </text>
+PackageComment: <text>The package includes the following libraries; see
+Relationship information.
+                </text>
+Created: 2019-05-20T09:00:00Z
+PackageDownloadLocation: git://github.com/tauri-apps/tauri
+PackageDownloadLocation: git+https://github.com/tauri-apps/tauri.git
+PackageDownloadLocation: git+ssh://github.com/tauri-apps/tauri.git
+Creator: Person: Daniel Thompson-Yvetot
 ```
 
 ### 12. Applies to 6 package(s)

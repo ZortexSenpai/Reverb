@@ -1,10 +1,10 @@
-// The app's update controller, wired to the Tauri updater and process
-// plugins, the "check for updates automatically" preference and the queue.
+// The app's update controller, wired to the update commands, the process
+// plugin, the "check for updates automatically" preference and the queue.
 // The policy itself lives in ./updateController, which imports none of this.
 
 import { useSyncExternalStore } from "react";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { check } from "@tauri-apps/plugin-updater";
+import { cmd, errorMessage } from "../ipc/commands";
 import { saveQueueSnapshotNow } from "../../stores/playerStore";
 import { usePrefsStore } from "../../stores/prefsStore";
 import { createUpdateController, type FoundUpdate, type UpdateState } from "./updateController";
@@ -21,20 +21,27 @@ export function releaseUrl(version: string): string {
   return `https://github.com/ZortexSenpai/Reverb/releases/tag/${versionLabel(version)}`;
 }
 
+/** A command's failure as an Error, whose message the update UI shows. */
+async function asError<T>(call: Promise<T>): Promise<T> {
+  try {
+    return await call;
+  } catch (e) {
+    throw new Error(errorMessage(e));
+  }
+}
+
 /**
  * Ask the update endpoint (GitHub's "latest" release, which never points at a
- * draft or a pre-release) whether there is something newer. The plugin checks
- * the download's signature against the public key in tauri.conf.json.
+ * draft or a pre-release) whether there is something newer. The download is
+ * checked against the updater public key in tauri.conf.json.
  */
 async function checkForRelease(): Promise<FoundUpdate | null> {
-  const update = await check();
+  const update = await asError(cmd("update_check"));
   if (!update) return null;
   return {
-    version: update.version,
-    notes: update.body ?? "",
-    date: update.date ?? null,
-    download: () => update.download(),
-    install: () => update.install(),
+    ...update,
+    download: () => asError(cmd("update_download")),
+    install: () => asError(cmd("update_install")),
   };
 }
 

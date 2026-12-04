@@ -326,6 +326,8 @@ export const en = {
     "{n, plural, one {Library scan finished — # entry} other {Library scan finished — # entries}}",
   "toast.scanFailed": "Scan failed",
   "toast.outputDeviceLost": "Output device disconnected — switched to the system default",
+  "toast.outputDeviceMissing": "Output device not connected — playback is paused until it is back",
+  "toast.outputDeviceReturned": "Output device reconnected",
   "toast.connected": "{service} connected",
   "toast.imported":
     "{n, plural, one {Imported # new scrobble from {service}} other {Imported # new scrobbles from {service}}}",
@@ -496,6 +498,7 @@ export const en = {
   "settings.configShared": "Shared",
   "settings.configExclusive": "Exclusive",
   "settings.configMatchRate": "Matches source rate",
+  "settings.configLocked": "Locked",
   "settings.deviceNotConnected": "Device not connected",
   "settings.savedDeviceMissing": "Saved device (not connected)",
   "settings.outputDevice": "Output device",
@@ -519,6 +522,11 @@ export const en = {
     "No other app can play through the device while Reverb holds it — hog mode on macOS, WASAPI exclusive mode on Windows. On Linux, pick a (direct) output device above; this then addresses it strictly, with no ALSA conversion.",
   "settings.exclusiveUnavailable":
     "Needs a direct output device — a sound-server route has no card to claim. Pick one above.",
+  "settings.lockDevice": "Lock to this device",
+  "settings.lockDeviceHint":
+    "If the device is unplugged or switched off, playback pauses and waits for it instead of moving to the system default. This config stays selected, ready again once the device is back.",
+  "settings.lockDeviceUnavailable":
+    "Pick an output device above to lock to — the system default is not one fixed device.",
   "settings.playsOn": "Plays on",
   "settings.playsOnThisComputer": "This computer",
   "settings.configHqplayer": "HQPlayer at {address}",

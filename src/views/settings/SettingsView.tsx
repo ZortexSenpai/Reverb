@@ -385,6 +385,7 @@ function blankDeviceConfig(): DeviceConfig {
     device: null,
     matchSourceRate: false,
     exclusiveOutput: false,
+    lockDevice: false,
     hqplayer: null,
   };
 }
@@ -422,6 +423,7 @@ function AudioSection() {
       config.exclusiveOutput ? t("settings.configExclusive") : t("settings.configShared"),
     ];
     if (config.matchSourceRate) parts.push(t("settings.configMatchRate"));
+    if (config.lockDevice) parts.push(t("settings.configLocked"));
     return { text: parts.join(" · "), missing };
   }
 
@@ -655,14 +657,16 @@ function DeviceConfigDialog({
         device: null,
         matchSourceRate: false,
         exclusiveOutput: false,
+        lockDevice: false,
         hqplayer: endpoint,
       });
     } else {
       onSave({
         ...draft,
         name,
-        // Keep the summary truthful: the switch cannot be on where it means nothing.
+        // Keep the summary truthful: the switches cannot be on where they mean nothing.
         exclusiveOutput: draft.exclusiveOutput && exclusiveOk,
+        lockDevice: draft.lockDevice && device != null,
         hqplayer: null,
       });
     }
@@ -782,6 +786,20 @@ function DeviceConfigDialog({
                         checked={draft.exclusiveOutput && exclusiveOk}
                         disabled={!exclusiveOk}
                         onChange={(exclusiveOutput) => update({ exclusiveOutput })}
+                      />
+                    </SettingRow>
+                    <SettingRow
+                      label={t("settings.lockDevice")}
+                      hint={
+                        device != null
+                          ? t("settings.lockDeviceHint")
+                          : t("settings.lockDeviceUnavailable")
+                      }
+                    >
+                      <Toggle
+                        checked={draft.lockDevice && device != null}
+                        disabled={device == null}
+                        onChange={(lockDevice) => update({ lockDevice })}
                       />
                     </SettingRow>
                   </div>

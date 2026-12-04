@@ -78,6 +78,19 @@ pub enum EngineEvent {
     OutputDeviceLost {
         device: String,
     },
+    /// The output is locked to a device that is not there (see
+    /// `OutputSettings::locked`). Nothing is open and playback is paused; the
+    /// engine keeps the device and opens it again the moment it is back.
+    /// Sent when the device goes, and again whenever playing is asked for
+    /// while it is still gone.
+    LockedDeviceMissing {
+        device: String,
+    },
+    /// The device `LockedDeviceMissing` waited for is open again. Playback
+    /// stays paused until asked to resume.
+    LockedDeviceReturned {
+        device: String,
+    },
     /// The current audio chain, source to output (the signal path).
     SignalPath(SignalPathInfo),
     /// The output's own volume moved — HQPlayer's, turned there or read on

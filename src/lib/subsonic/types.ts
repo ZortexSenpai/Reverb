@@ -488,8 +488,14 @@ export interface DeviceConfig {
   /** Take the output device exclusively (macOS hog mode / WASAPI exclusive). */
   exclusiveOutput: boolean;
   /**
+   * Play on `device` or nowhere: when it is not plugged in, playback pauses
+   * and waits for it, with this config staying the active one, instead of
+   * moving to the system default. Means nothing without a device.
+   */
+  lockDevice: boolean;
+  /**
    * Play through this HQPlayer instead of a device here; `null` for a device
-   * config. When set, the three fields above mean nothing.
+   * config. When set, the fields above mean nothing.
    */
   hqplayer: HqPlayerEndpoint | null;
 }

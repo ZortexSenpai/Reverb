@@ -12,6 +12,8 @@
 //! (direct ALSA cards, rate switching) can be exercised without the app:
 //! `REVERB_DEVICE` is a device id from `--devices`, and `REVERB_AUTO_RATE` /
 //! `REVERB_EXCLUSIVE` turn on rate matching and exclusive access.
+//! `REVERB_LOCKED` locks the output to `REVERB_DEVICE`: give it an id that is
+//! not plugged in and nothing plays, rather than the system default.
 
 use std::time::{Duration, Instant};
 
@@ -55,6 +57,7 @@ fn main() {
             device,
             auto_rate: std::env::var("REVERB_AUTO_RATE").is_ok(),
             exclusive: std::env::var("REVERB_EXCLUSIVE").is_ok(),
+            locked: std::env::var("REVERB_LOCKED").is_ok(),
         },
         false,
     );

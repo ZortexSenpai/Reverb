@@ -300,6 +300,8 @@ export const fr: Messages = {
     "{n, plural, one {Analyse terminée — # entrée} other {Analyse terminée — # entrées}}",
   "toast.scanFailed": "Échec de l'analyse",
   "toast.outputDeviceLost": "Périphérique de sortie déconnecté — retour à la valeur par défaut du système",
+  "toast.outputDeviceMissing": "Périphérique de sortie non connecté — lecture en pause jusqu’à son retour",
+  "toast.outputDeviceReturned": "Périphérique de sortie reconnecté",
   "toast.connected": "{service} connecté",
   "toast.imported":
     "{n, plural, one {# nouveau scrobble importé depuis {service}} other {# nouveaux scrobbles importés depuis {service}}}",
@@ -472,6 +474,7 @@ export const fr: Messages = {
   "settings.configShared": "Partagé",
   "settings.configExclusive": "Exclusif",
   "settings.configMatchRate": "Suit la fréquence de la source",
+  "settings.configLocked": "Verrouillé",
   "settings.deviceNotConnected": "Périphérique non connecté",
   "settings.savedDeviceMissing": "Périphérique enregistré (non connecté)",
   "settings.outputDevice": "Périphérique de sortie",
@@ -495,6 +498,11 @@ export const fr: Messages = {
     "Aucune autre application ne peut jouer sur le périphérique tant que Reverb le détient — hog mode sur macOS, mode exclusif WASAPI sur Windows. Sous Linux, choisissez un périphérique (direct) ci-dessus ; il est alors adressé strictement, sans conversion ALSA.",
   "settings.exclusiveUnavailable":
     "Nécessite un périphérique de sortie direct — une route via le serveur audio n’a aucune carte à réserver. Choisissez-en un ci-dessus.",
+  "settings.lockDevice": "Verrouiller sur ce périphérique",
+  "settings.lockDeviceHint":
+    "Si le périphérique est débranché ou éteint, la lecture se met en pause et l’attend au lieu de passer à la valeur par défaut du système. Cette configuration reste sélectionnée, prête dès que le périphérique revient.",
+  "settings.lockDeviceUnavailable":
+    "Choisissez ci-dessus un périphérique de sortie sur lequel verrouiller — la valeur par défaut du système n’est pas un périphérique fixe.",
   "settings.playsOn": "Joue sur",
   "settings.playsOnThisComputer": "Cet ordinateur",
   "settings.configHqplayer": "HQPlayer sur {address}",

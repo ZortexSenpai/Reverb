@@ -22,6 +22,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::ReverbError;
 
+/// [`Preferences::startup_device_config`] value that starts every launch on
+/// the system default. Config ids are nanoids or UUIDs, so none can be this.
+pub const STARTUP_SYSTEM_DEFAULT: &str = "system-default";
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct EqPreset {
@@ -96,8 +100,8 @@ pub struct Preferences {
     /// plays on the system default, shared, at the device's own rate.
     pub active_device_config: Option<String>,
     /// The device config every launch starts on, by id, whatever was active
-    /// when Reverb closed. `None` — or an id no config has — starts on the
-    /// one last active.
+    /// when Reverb closed — or [`STARTUP_SYSTEM_DEFAULT`] for none. `None` —
+    /// or an id no config has — starts on the one last active.
     pub startup_device_config: Option<String>,
     /// "raw" for the original file, or "mp3-320" / "mp3-192" / "mp3-128"
     /// for server-side transcoding.
@@ -213,12 +217,17 @@ impl Preferences {
         self.device_configs.iter().find(|config| config.id == id)
     }
 
-    /// The config a launch switches to: the startup config, unless it is
-    /// active already or no longer exists — then the last one active stays.
-    pub fn startup_switch(&self) -> Option<String> {
-        let id = self.startup_device_config.as_deref()?;
-        let exists = self.device_configs.iter().any(|config| config.id == id);
-        (exists && self.active_device_config.as_deref() != Some(id)).then(|| id.to_owned())
+    /// The config a launch starts on, as `active_device_config` should then
+    /// read (`None` = system default): the startup choice, or the one last
+    /// active when there is none or it names a config that no longer exists.
+    pub fn launch_device_config(&self) -> Option<String> {
+        match self.startup_device_config.as_deref() {
+            Some(STARTUP_SYSTEM_DEFAULT) => None,
+            Some(id) if self.device_configs.iter().any(|config| config.id == id) => {
+                Some(id.to_owned())
+            }
+            _ => self.active_device_config.clone(),
+        }
     }
 
     /// What the local engine should be playing through. An HQPlayer config
@@ -730,22 +739,24 @@ mod tests {
             "startupDeviceConfig": "a"
         }"#;
         let mut prefs: Preferences = serde_json::from_str(raw).unwrap();
-        assert_eq!(prefs.startup_switch().as_deref(), Some("a"));
+        assert_eq!(prefs.launch_device_config().as_deref(), Some("a"));
 
         // From the system default too.
         prefs.active_device_config = None;
-        assert_eq!(prefs.startup_switch().as_deref(), Some("a"));
+        assert_eq!(prefs.launch_device_config().as_deref(), Some("a"));
 
-        // Already on it: nothing to switch.
-        prefs.active_device_config = Some("a".into());
-        assert_eq!(prefs.startup_switch(), None);
+        // The system default can be the startup choice as well.
+        prefs.active_device_config = Some("b".into());
+        prefs.startup_device_config = Some(STARTUP_SYSTEM_DEFAULT.into());
+        assert_eq!(prefs.launch_device_config(), None);
 
         // No startup config, or a deleted one: the last one active stays.
-        prefs.active_device_config = Some("b".into());
         prefs.startup_device_config = None;
-        assert_eq!(prefs.startup_switch(), None);
+        assert_eq!(prefs.launch_device_config().as_deref(), Some("b"));
         prefs.startup_device_config = Some("gone".into());
-        assert_eq!(prefs.startup_switch(), None);
+        assert_eq!(prefs.launch_device_config().as_deref(), Some("b"));
+        prefs.active_device_config = None;
+        assert_eq!(prefs.launch_device_config(), None);
 
         // And the field round-trips under its name.
         prefs.startup_device_config = Some("a".into());

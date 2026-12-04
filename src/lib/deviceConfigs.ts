@@ -4,6 +4,12 @@
 
 import type { DeviceConfig, HqPlayerEndpoint, OutputDevice, Preferences } from "./subsonic/types";
 
+/**
+ * `startupDeviceConfig` value that starts every launch on the system default.
+ * Config ids are nanoids or UUIDs, so none can be this.
+ */
+export const STARTUP_SYSTEM_DEFAULT = "system-default";
+
 /** The port HQPlayer listens for control on unless told otherwise. */
 export const HQPLAYER_DEFAULT_PORT = 4321;
 
@@ -49,9 +55,14 @@ export function deleteDeviceConfig(prefs: ConfigPrefs, id: string): ConfigPrefs 
   };
 }
 
-/** The config launches start on, or `null` to start on the one last active. */
-export function startupDeviceConfig(prefs: ConfigPrefs): DeviceConfig | null {
-  return prefs.deviceConfigs.find((c) => c.id === prefs.startupDeviceConfig) ?? null;
+/**
+ * What launches start on: a config's id, `STARTUP_SYSTEM_DEFAULT`, or `null`
+ * for the one last active — which is also what an id no config has means.
+ */
+export function startupDeviceConfig(prefs: ConfigPrefs): string | null {
+  const id = prefs.startupDeviceConfig;
+  if (id === STARTUP_SYSTEM_DEFAULT) return id;
+  return prefs.deviceConfigs.some((c) => c.id === id) ? id : null;
 }
 
 /**

@@ -9,6 +9,7 @@ import {
   isConnected,
   parsePort,
   saveDeviceConfig,
+  STARTUP_SYSTEM_DEFAULT,
   startupDeviceConfig,
 } from "./deviceConfigs";
 import type { DeviceConfig, OutputDevice } from "./subsonic/types";
@@ -100,8 +101,10 @@ describe("deleteDeviceConfig", () => {
 });
 
 describe("startupDeviceConfig", () => {
-  it("finds the config by id", () => {
-    expect(startupDeviceConfig({ ...prefs, startupDeviceConfig: "speakers" })).toBe(speakers);
+  it("is a config's id, or the system default", () => {
+    expect(startupDeviceConfig({ ...prefs, startupDeviceConfig: "speakers" })).toBe("speakers");
+    const systemDefault = { ...prefs, startupDeviceConfig: STARTUP_SYSTEM_DEFAULT };
+    expect(startupDeviceConfig(systemDefault)).toBe(STARTUP_SYSTEM_DEFAULT);
   });
 
   it("is none without one, or with one that was deleted", () => {

@@ -428,8 +428,9 @@ export interface Preferences {
   activeDeviceConfig: string | null;
   /**
    * The device config every launch starts on, by id, whatever was active when
-   * Reverb closed. `null` — or an id no config has — starts on the one last
-   * active. The backend switches to it at launch, before the engine opens.
+   * Reverb closed — or `STARTUP_SYSTEM_DEFAULT` for none. `null` — or an id no
+   * config has — starts on the one last active. The backend switches at
+   * launch, before the engine opens.
    */
   startupDeviceConfig: string | null;
   streamingFormat: StreamingFormat;

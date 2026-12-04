@@ -146,6 +146,7 @@ const DEFAULT_PREFS: Preferences = {
   playlistLayout: "grid",
   deviceConfigs: [],
   activeDeviceConfig: null,
+  startupDeviceConfig: null,
   streamingFormat: "raw",
   replayGain: { mode: "off", preampDb: 0, clipProtection: true, fallbackDb: 0 },
   crossfadeSecs: 0,

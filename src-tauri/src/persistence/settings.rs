@@ -22,6 +22,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::ReverbError;
 
+/// [`Preferences::startup_device_config`] value that starts every launch on
+/// the system default. Config ids are nanoids or UUIDs, so none can be this.
+pub const STARTUP_SYSTEM_DEFAULT: &str = "system-default";
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct EqPreset {
@@ -95,6 +99,10 @@ pub struct Preferences {
     /// The device config playing now, by id. `None` — or an id no config has —
     /// plays on the system default, shared, at the device's own rate.
     pub active_device_config: Option<String>,
+    /// The device config every launch starts on, by id, whatever was active
+    /// when Reverb closed — or [`STARTUP_SYSTEM_DEFAULT`] for none. `None` —
+    /// or an id no config has — starts on the one last active.
+    pub startup_device_config: Option<String>,
     /// "raw" for the original file, or "mp3-320" / "mp3-192" / "mp3-128"
     /// for server-side transcoding.
     pub streaming_format: String,
@@ -176,6 +184,7 @@ impl Default for Preferences {
             playlist_layout: "grid".into(),
             device_configs: Vec::new(),
             active_device_config: None,
+            startup_device_config: None,
             streaming_format: "raw".into(),
             replay_gain: ReplayGainSettings::default(),
             crossfade_secs: 0,
@@ -206,6 +215,19 @@ impl Preferences {
     pub fn active_device_config(&self) -> Option<&DeviceConfig> {
         let id = self.active_device_config.as_deref()?;
         self.device_configs.iter().find(|config| config.id == id)
+    }
+
+    /// The config a launch starts on, as `active_device_config` should then
+    /// read (`None` = system default): the startup choice, or the one last
+    /// active when there is none or it names a config that no longer exists.
+    pub fn launch_device_config(&self) -> Option<String> {
+        match self.startup_device_config.as_deref() {
+            Some(STARTUP_SYSTEM_DEFAULT) => None,
+            Some(id) if self.device_configs.iter().any(|config| config.id == id) => {
+                Some(id.to_owned())
+            }
+            _ => self.active_device_config.clone(),
+        }
     }
 
     /// What the local engine should be playing through. An HQPlayer config
@@ -707,6 +729,42 @@ mod tests {
     }
 
     #[test]
+    fn a_launch_switches_to_the_startup_config() {
+        let raw = r#"{
+            "deviceConfigs": [
+                {"id": "a", "name": "Config A", "device": "coreaudio:dac"},
+                {"id": "b", "name": "Config B", "device": null}
+            ],
+            "activeDeviceConfig": "b",
+            "startupDeviceConfig": "a"
+        }"#;
+        let mut prefs: Preferences = serde_json::from_str(raw).unwrap();
+        assert_eq!(prefs.launch_device_config().as_deref(), Some("a"));
+
+        // From the system default too.
+        prefs.active_device_config = None;
+        assert_eq!(prefs.launch_device_config().as_deref(), Some("a"));
+
+        // The system default can be the startup choice as well.
+        prefs.active_device_config = Some("b".into());
+        prefs.startup_device_config = Some(STARTUP_SYSTEM_DEFAULT.into());
+        assert_eq!(prefs.launch_device_config(), None);
+
+        // No startup config, or a deleted one: the last one active stays.
+        prefs.startup_device_config = None;
+        assert_eq!(prefs.launch_device_config().as_deref(), Some("b"));
+        prefs.startup_device_config = Some("gone".into());
+        assert_eq!(prefs.launch_device_config().as_deref(), Some("b"));
+        prefs.active_device_config = None;
+        assert_eq!(prefs.launch_device_config(), None);
+
+        // And the field round-trips under its name.
+        prefs.startup_device_config = Some("a".into());
+        let back = serde_json::to_value(&prefs).unwrap();
+        assert_eq!(back["startupDeviceConfig"], serde_json::json!("a"));
+    }
+
+    #[test]
     fn old_settings_files_parse_with_pref_defaults() {
         // A settings.json written before the preferences existed.
         let old = r#"{
@@ -728,6 +786,7 @@ mod tests {
         assert!(!s.prefs.direct_scrobble_reset_on_start);
         assert!(!s.prefs.direct_scrobble_pinned);
         assert!(s.prefs.device_configs.is_empty());
+        assert_eq!(s.prefs.startup_device_config, None, "no startup config: start on the last one");
         assert_eq!(s.prefs.output(), OutputSettings::default());
         assert!(s.prefs.check_for_updates, "update checks default to on");
         assert!(!s.prefs.discord_presence, "Discord presence defaults to off");

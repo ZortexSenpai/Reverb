@@ -46,6 +46,8 @@ import {
   isConnected,
   parsePort,
   saveDeviceConfig,
+  STARTUP_SYSTEM_DEFAULT,
+  startupDeviceConfig,
 } from "../../lib/deviceConfigs";
 import { formatSampleRate } from "../../lib/format";
 import { LANGUAGE_NAMES, LOCALES, useT, type MessageKey, type T } from "../../lib/i18n";
@@ -478,6 +480,30 @@ function AudioSection() {
           );
         })}
       </div>
+
+      {/* Only worth asking once there is a config: until then every launch
+          is on the system default anyway. Reads the resolved choice, so a
+          config deleted elsewhere shows as "Last used". */}
+      {prefs.deviceConfigs.length > 0 && (
+        <SettingRow
+          label={t("settings.startupDeviceConfig")}
+          hint={t("settings.startupDeviceConfigHint")}
+        >
+          <select
+            className={selectClass}
+            value={startupDeviceConfig(prefs) ?? ""}
+            onChange={(e) => set({ startupDeviceConfig: e.target.value || null })}
+          >
+            <option value="">{t("settings.startupDeviceConfigLastUsed")}</option>
+            <option value={STARTUP_SYSTEM_DEFAULT}>{t("settings.systemDefault")}</option>
+            {prefs.deviceConfigs.map((config) => (
+              <option key={config.id} value={config.id}>
+                {config.name}
+              </option>
+            ))}
+          </select>
+        </SettingRow>
+      )}
 
       {/* Reverb's own stream; with HQPlayer playing there is none, and the
           signal path shows HQPlayer's rate instead. */}

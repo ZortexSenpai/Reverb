@@ -426,6 +426,13 @@ export interface Preferences {
    * plays on the system default, shared, at the device's own rate.
    */
   activeDeviceConfig: string | null;
+  /**
+   * The device config every launch starts on, by id, whatever was active when
+   * Reverb closed — or `STARTUP_SYSTEM_DEFAULT` for none. `null` — or an id no
+   * config has — starts on the one last active. The backend switches at
+   * launch, before the engine opens.
+   */
+  startupDeviceConfig: string | null;
   streamingFormat: StreamingFormat;
   replayGain: ReplayGainSettings;
   /** Crossfade between tracks in seconds (0 = gapless). */

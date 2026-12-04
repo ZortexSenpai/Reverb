@@ -466,6 +466,10 @@ export const es: Messages = {
   "settings.deleteDeviceConfigTitle": "¿Eliminar “{name}”?",
   "settings.deleteActiveDeviceConfigBody":
     "Está en uso, así que la reproducción pasa al predeterminado del sistema.",
+  "settings.startupDeviceConfig": "Configuración al iniciar",
+  "settings.startupDeviceConfigHint":
+    "La configuración de dispositivo con la que arranca Reverb, sea cual sea la que estaba en uso al cerrarlo. “Última usada” continúa donde lo dejaste.",
+  "settings.startupDeviceConfigLastUsed": "Última usada",
   "settings.deviceConfigName": "Nombre",
   "settings.deviceConfigNameHint": "Déjalo vacío para usar el nombre del dispositivo.",
   "settings.systemDefaultConfigHint":

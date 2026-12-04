@@ -299,6 +299,8 @@ export const es: Messages = {
     "{n, plural, one {Análisis terminado — # entrada} other {Análisis terminado — # entradas}}",
   "toast.scanFailed": "Error en el análisis",
   "toast.outputDeviceLost": "Dispositivo de salida desconectado: se ha vuelto al predeterminado del sistema",
+  "toast.outputDeviceMissing": "Dispositivo de salida no conectado: la reproducción queda en pausa hasta que vuelva",
+  "toast.outputDeviceReturned": "Dispositivo de salida reconectado",
   "toast.connected": "{service} conectado",
   "toast.imported":
     "{n, plural, one {# scrobble nuevo importado de {service}} other {# scrobbles nuevos importados de {service}}}",
@@ -471,6 +473,7 @@ export const es: Messages = {
   "settings.configShared": "Compartido",
   "settings.configExclusive": "Exclusivo",
   "settings.configMatchRate": "Sigue la frecuencia de la fuente",
+  "settings.configLocked": "Fijado",
   "settings.deviceNotConnected": "Dispositivo no conectado",
   "settings.savedDeviceMissing": "Dispositivo guardado (no conectado)",
   "settings.outputDevice": "Dispositivo de salida",
@@ -494,6 +497,11 @@ export const es: Messages = {
     "Ninguna otra aplicación puede reproducir a través del dispositivo mientras Reverb lo retiene: hog mode en macOS, modo exclusivo de WASAPI en Windows. En Linux, elige arriba un dispositivo (directo); entonces se direcciona de forma estricta, sin conversión de ALSA.",
   "settings.exclusiveUnavailable":
     "Requiere un dispositivo de salida directo: una ruta a través del servidor de sonido no tiene tarjeta que reclamar. Elige uno arriba.",
+  "settings.lockDevice": "Fijar a este dispositivo",
+  "settings.lockDeviceHint":
+    "Si el dispositivo se desconecta o se apaga, la reproducción se pausa y lo espera en lugar de pasar al predeterminado del sistema. Esta configuración sigue seleccionada y vuelve a estar lista en cuanto vuelva el dispositivo.",
+  "settings.lockDeviceUnavailable":
+    "Elige arriba un dispositivo de salida al que fijarla: el predeterminado del sistema no es un dispositivo concreto.",
   "settings.playsOn": "Suena en",
   "settings.playsOnThisComputer": "Este ordenador",
   "settings.configHqplayer": "HQPlayer en {address}",

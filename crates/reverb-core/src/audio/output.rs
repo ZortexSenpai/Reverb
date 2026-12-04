@@ -381,6 +381,13 @@ fn find_device(host: &cpal::Host, wanted: &str, exclusive: bool) -> Option<cpal:
     Some(devices.swap_remove(index))
 }
 
+/// Whether the device a preference names is plugged in. Looks without opening
+/// anything, so asking costs no device — not the one named, and not the
+/// system default that `open_output` would put in its place.
+pub fn device_present(id: &str) -> bool {
+    find_device(&cpal::default_host(), id, false).is_some()
+}
+
 pub fn open_output(
     shared: Arc<SharedAudioState>,
     consumer: rtrb::Consumer<f32>,

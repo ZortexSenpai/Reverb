@@ -177,8 +177,9 @@ struct VolumePayload {
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct DeviceLostPayload {
-    /// The device id that was given up. Its label is unknowable — the device is
-    /// gone from the enumeration the label would have come from.
+    /// The device id that was given up, or is waited for. Its label is
+    /// unknowable — the device is gone from the enumeration the label would
+    /// have come from.
     device: String,
 }
 
@@ -371,6 +372,14 @@ fn forward(
                 log::warn!("could not switch to the system default: {e}");
             }
             let _ = app.emit("player:device-lost", DeviceLostPayload { device });
+        }
+        // A locked config's device: the engine waits for it, paused, and the
+        // config stays the active one — nothing to save.
+        EngineEvent::LockedDeviceMissing { device } => {
+            let _ = app.emit("player:device-missing", DeviceLostPayload { device });
+        }
+        EngineEvent::LockedDeviceReturned { device } => {
+            let _ = app.emit("player:device-returned", DeviceLostPayload { device });
         }
         EngineEvent::SignalPath(info) => {
             let _ = app.emit("player:signal-path", info);

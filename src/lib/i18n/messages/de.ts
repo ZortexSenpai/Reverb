@@ -299,6 +299,8 @@ export const de: Messages = {
     "{n, plural, one {Bibliotheksscan abgeschlossen — # Eintrag} other {Bibliotheksscan abgeschlossen — # Einträge}}",
   "toast.scanFailed": "Scan fehlgeschlagen",
   "toast.outputDeviceLost": "Ausgabegerät getrennt — zurück auf die Systemvorgabe",
+  "toast.outputDeviceMissing": "Ausgabegerät nicht verbunden — die Wiedergabe pausiert, bis es wieder da ist",
+  "toast.outputDeviceReturned": "Ausgabegerät wieder verbunden",
   "toast.connected": "{service} verbunden",
   "toast.imported":
     "{n, plural, one {# neuer Scrobble von {service} importiert} other {# neue Scrobbles von {service} importiert}}",
@@ -471,6 +473,7 @@ export const de: Messages = {
   "settings.configShared": "Geteilt",
   "settings.configExclusive": "Exklusiv",
   "settings.configMatchRate": "Übernimmt die Abtastrate der Quelle",
+  "settings.configLocked": "Gebunden",
   "settings.deviceNotConnected": "Gerät nicht verbunden",
   "settings.savedDeviceMissing": "Gespeichertes Gerät (nicht verbunden)",
   "settings.outputDevice": "Ausgabegerät",
@@ -494,6 +497,11 @@ export const de: Messages = {
     "Keine andere App kann über das Gerät abspielen, solange Reverb es hält — Hog Mode unter macOS, WASAPI-Exklusivmodus unter Windows. Unter Linux oben ein (direkt)-Ausgabegerät wählen; es wird dann strikt angesprochen, ohne ALSA-Umwandlung.",
   "settings.exclusiveUnavailable":
     "Benötigt ein direktes Ausgabegerät — über einen Soundserver gibt es keine Karte zu belegen. Oben eines auswählen.",
+  "settings.lockDevice": "An dieses Gerät binden",
+  "settings.lockDeviceHint":
+    "Wird das Gerät getrennt oder ausgeschaltet, pausiert die Wiedergabe und wartet darauf, statt auf die Systemvorgabe zu wechseln. Diese Konfiguration bleibt ausgewählt und ist wieder bereit, sobald das Gerät zurück ist.",
+  "settings.lockDeviceUnavailable":
+    "Oben ein Ausgabegerät wählen, an das gebunden werden soll — die Systemvorgabe ist kein festes Gerät.",
   "settings.playsOn": "Spielt auf",
   "settings.playsOnThisComputer": "Diesem Computer",
   "settings.configHqplayer": "HQPlayer auf {address}",

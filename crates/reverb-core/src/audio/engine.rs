@@ -15,7 +15,7 @@ use crossbeam_channel::{unbounded, Receiver, Sender};
 use super::decoder::TrackDecoder;
 use super::eq::{EqCoeffSet, EqState};
 use super::events::{EngineEvent, PlaybackState, SignalPathInfo, TrackChangeReason};
-use super::output::{is_direct_device, open_output, AudioOutput, ExclusiveAccess};
+use super::output::{device_present, is_direct_device, open_output, AudioOutput, ExclusiveAccess};
 use super::resampler::StereoResampler;
 use super::ring::{volume_taper, SharedAudioState, RING_CAPACITY_SECS};
 use super::source::{open_stream_source, stream_http_client};
@@ -135,9 +135,9 @@ pub enum EngineCommand {
 }
 
 /// Where and how the engine plays: the output device, whether the device is
-/// re-clocked to each track's native rate, and whether it is held
-/// exclusively. The default is the system default device, shared, at its own
-/// rate.
+/// re-clocked to each track's native rate, whether it is held exclusively, and
+/// whether playback may leave it. The default is the system default device,
+/// shared, at its own rate.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct OutputSettings {
     /// Device id (see `OutputDevice::id`); `None` = system default.
@@ -147,6 +147,11 @@ pub struct OutputSettings {
     /// Hold the device exclusively: hog mode on macOS, WASAPI exclusive mode
     /// on Windows, the raw `hw:` alias of a direct device on Linux.
     pub exclusive: bool,
+    /// Play on `device` or nowhere. When it is not plugged in, open nothing
+    /// and wait for it, paused, instead of moving to the system default and
+    /// forgetting it; when it will not open exclusively, share it rather than
+    /// play elsewhere. Means nothing for the system default.
+    pub locked: bool,
 }
 
 #[derive(Clone)]
@@ -173,6 +178,7 @@ pub fn spawn_engine(
     let shared_for_thread = shared.clone();
     let event_tx_for_err = event_tx.clone();
     let initial_device = output.device.clone();
+    let locked = output.locked;
 
     std::thread::Builder::new()
         .name("reverb-audio-engine".into())
@@ -181,6 +187,7 @@ pub fn spawn_engine(
             event_tx,
             shared_for_thread,
             initial_device,
+            locked,
             standby,
         ) {
             Ok(mut engine) => {
@@ -307,6 +314,11 @@ struct Engine {
     /// Switch the output device to each track's native rate (bit-perfect).
     auto_rate: bool,
     exclusive_output: bool,
+    /// Play on `preferred_device` or nowhere (see `OutputSettings::locked`).
+    locked: bool,
+    /// The locked device that is not there, while nothing is open waiting
+    /// for it (see `wait_for_device`).
+    waiting_for: Option<String>,
     /// Holds hog-mode access when `exclusive_output` is on (macOS).
     exclusive_access: ExclusiveAccess,
     /// Rate-limits the "we have no output at all" recovery attempts.
@@ -342,6 +354,7 @@ impl Engine {
         event_tx: Sender<EngineEvent>,
         shared: Arc<SharedAudioState>,
         initial_device: Option<String>,
+        locked: bool,
         standby: bool,
     ) -> Result<Self, String> {
         let (output_error_tx, output_error_rx) = unbounded();
@@ -354,6 +367,12 @@ impl Engine {
 
         let (mut eq_input, eq_output) = triple_buffer::triple_buffer(&EqCoeffSet::IDENTITY);
 
+        // Locked to a device that is not plugged in: open nothing — not the
+        // system default in its place, not the device's card — and wait.
+        let locked_missing = locked
+            && !standby
+            && initial_device.as_deref().is_some_and(|device| !device_present(device));
+
         // A saved direct device needs the card freed before it can be opened,
         // exactly as on a later switch — otherwise the app starts with no
         // audio at all whenever the sound server happens to hold it. Resolved
@@ -362,14 +381,14 @@ impl Engine {
         #[cfg(target_os = "linux")]
         let mut card_claim = initial_device
             .as_deref()
-            .filter(|device| is_direct_device(device) && !standby)
+            .filter(|device| is_direct_device(device) && !standby && !locked_missing)
             .and_then(super::reserve::CardClaim::acquire);
         let exclusive_access = ExclusiveAccess::inactive();
 
         // In standby the device stays untouched until the engine is woken —
         // which also means a device that would not open (another player
         // holding it exclusively) cannot fail the start.
-        let output = if standby {
+        let mut output = if standby || locked_missing {
             AudioOutput::closed(probe_rate)
         } else {
             match open_output(
@@ -382,6 +401,16 @@ impl Engine {
                 false,
             ) {
                 Ok(output) => output,
+                // Locked: no other device will do. The recovery loop in `run`
+                // keeps trying this one.
+                Err(e) if locked && initial_device.is_some() => {
+                    log::warn!("{e}; waiting for the locked device");
+                    #[cfg(target_os = "linux")]
+                    {
+                        card_claim = None;
+                    }
+                    AudioOutput::closed(probe_rate)
+                }
                 // Starting on the wrong device beats starting mute: the frontend
                 // pushes the real preferences moments later anyway.
                 Err(e) if initial_device.is_some() => {
@@ -411,6 +440,23 @@ impl Engine {
                 Err(e) => return Err(e.to_string()),
             }
         };
+
+        // A locked device that is not there is waited for. Also when it left
+        // between looking and opening: `open_output` then put the system
+        // default in its place, which a locked output does not take.
+        let mut waiting_for = None;
+        if locked && (locked_missing || output.device_missing) {
+            output = AudioOutput::closed(probe_rate);
+            #[cfg(target_os = "linux")]
+            {
+                card_claim = None;
+            }
+            if let Some(device) = initial_device.clone() {
+                log::warn!("locked output device {device} is not connected; waiting for it");
+                let _ = event_tx.send(EngineEvent::LockedDeviceMissing { device: device.clone() });
+                waiting_for = Some(device);
+            }
+        }
 
         // A saved device that is not plugged in at all: `open_output` opened the
         // system default, so the preference follows it rather than sitting there
@@ -462,6 +508,8 @@ impl Engine {
             replay_gain: ReplayGainSettings::default(),
             scrobble_percent: 80,
             preferred_device: initial_device,
+            locked,
+            waiting_for,
             #[cfg(target_os = "linux")]
             card_claim,
             standby,
@@ -487,6 +535,11 @@ impl Engine {
                 }
                 log::warn!("audio stream error: {err}; reopening output device");
                 if let Err(rebuild_err) = self.rebuild_output(self.auto_rate_target()) {
+                    // A locked device that left is not a failure to stop
+                    // over: it is reported as missing, and waited for.
+                    if self.waiting_for.is_some() {
+                        continue;
+                    }
                     self.emit(EngineEvent::Error {
                         code: "audio-stream".into(),
                         message: format!("{err}; reopen failed: {rebuild_err}"),
@@ -561,7 +614,10 @@ impl Engine {
                 }
             }
             EngineCommand::Resume => {
-                if self.state == PlaybackState::Paused {
+                // Nothing to play into until the locked device is back.
+                if self.state == PlaybackState::Paused && self.waiting_for.is_some() {
+                    self.report_device_missing();
+                } else if self.state == PlaybackState::Paused {
                     self.shared.paused.store(false, Ordering::Relaxed);
                     self.set_state(PlaybackState::Playing);
                     // Navidrome's now-playing entry likely expired while paused.
@@ -679,7 +735,14 @@ impl Engine {
                     duration_ms,
                 });
                 self.last_now_playing = Instant::now();
-                self.set_state(PlaybackState::Playing);
+                if self.waiting_for.is_some() {
+                    // Loaded, with nothing to play it into: it waits, paused,
+                    // for the locked device to come back.
+                    self.pause_for_device();
+                    self.report_device_missing();
+                } else {
+                    self.set_state(PlaybackState::Playing);
+                }
                 self.emit_position();
                 self.emit_signal_path();
             }
@@ -835,7 +898,11 @@ impl Engine {
     /// Switch device and output mode together, reopening the stream once —
     /// and not at all when nothing changed.
     fn set_output(&mut self, settings: OutputSettings) {
-        let OutputSettings { device, auto_rate, exclusive } = settings;
+        let OutputSettings { device, auto_rate, exclusive, locked } = settings;
+        // Locking changes nothing about a stream that is open; it decides what
+        // the next open does when the device is not there. Unlocked while
+        // waiting, the recovery loop's next try falls back as usual.
+        self.locked = locked;
         if self.preferred_device == device
             && self.auto_rate == auto_rate
             && self.exclusive_output == exclusive
@@ -852,6 +919,9 @@ impl Engine {
         // Re-open at the current track's rate (or the device default when
         // auto-rate is off).
         if let Err(e) = self.rebuild_output(self.auto_rate_target()) {
+            if self.waiting_for.is_some() {
+                return; // reported as missing
+            }
             self.emit(EngineEvent::Error {
                 code: "audio-device".into(),
                 message: format!("could not switch output: {e}"),
@@ -871,6 +941,9 @@ impl Engine {
             // Stop while the stream is still there to acknowledge the flush.
             self.stop();
             self.standby = true;
+            // Nothing is waited for in standby; waking on a device still
+            // missing reports it afresh.
+            self.waiting_for = None;
             self.output.close();
             self.exclusive_access = ExclusiveAccess::inactive();
             #[cfg(target_os = "linux")]
@@ -881,6 +954,9 @@ impl Engine {
         self.standby = false;
         if let Err(e) = self.rebuild_output(self.auto_rate_target()) {
             // The recovery loop in `run` keeps trying from here.
+            if self.waiting_for.is_some() {
+                return; // reported as missing
+            }
             self.emit(EngineEvent::Error {
                 code: "audio-device".into(),
                 message: format!("could not reopen output: {e}"),
@@ -901,6 +977,45 @@ impl Engine {
         if let Some(lost) = self.preferred_device.take() {
             log::warn!("output device {lost} is gone; staying on the system default");
             self.emit(EngineEvent::OutputDeviceLost { device: lost });
+        }
+    }
+
+    /// Whether the output is locked to a device that is not plugged in.
+    fn locked_device_missing(&self) -> bool {
+        self.locked
+            && self.preferred_device.as_deref().is_some_and(|device| !device_present(device))
+    }
+
+    /// The device the output is locked to is not there. Let go of everything
+    /// — the stream, hog mode, the card — pause, and keep the device: the
+    /// recovery loop in `run` opens it again once it is back.
+    fn wait_for_device(&mut self) {
+        self.output.close();
+        self.exclusive_access = ExclusiveAccess::inactive();
+        #[cfg(target_os = "linux")]
+        self.claim_card(None);
+        self.pause_for_device();
+        if self.waiting_for != self.preferred_device {
+            self.waiting_for = self.preferred_device.clone();
+            if let Some(device) = &self.waiting_for {
+                log::warn!("locked output device {device} is not connected; waiting for it");
+            }
+            self.report_device_missing();
+        }
+    }
+
+    /// Nothing can be heard while the locked device is away, so nothing
+    /// pretends to play.
+    fn pause_for_device(&mut self) {
+        if matches!(self.state, PlaybackState::Playing | PlaybackState::Buffering) {
+            self.shared.paused.store(true, Ordering::Relaxed);
+            self.set_state(PlaybackState::Paused);
+        }
+    }
+
+    fn report_device_missing(&self) {
+        if let Some(device) = self.waiting_for.clone() {
+            self.emit(EngineEvent::LockedDeviceMissing { device });
         }
     }
 
@@ -939,6 +1054,14 @@ impl Engine {
     /// unplugged), a device change, or to run at a track's native rate.
     /// Playback resumes from the current position.
     fn rebuild_output(&mut self, target_rate: Option<u32>) -> Result<(), String> {
+        // Locked to a device that is not plugged in: open nothing — no other
+        // device in its place, and no card or hog mode to take for it — and
+        // wait. The recovery loop in `run` looks again every second.
+        if self.locked_device_missing() {
+            self.wait_for_device();
+            return Err("the output is locked to a device that is not connected".into());
+        }
+
         // Size the ring for the highest rate it might carry.
         let ring_rate = f64::from(target_rate.unwrap_or(48_000).max(48_000));
         let ring_capacity =
@@ -1012,9 +1135,16 @@ impl Engine {
             }
         }
         // Nothing is playing once the device was let go, so rather than leave
-        // the user in silence, come back on the shared default and say why.
+        // the user in silence, come back on the shared default and say why —
+        // or, locked, share the device itself, as no other one will do.
         let mut fallback_error = None;
         let result = match result {
+            Err(e) if (was_exclusive || target_direct) && self.locked && device.is_some() => {
+                log::warn!("exclusive output unavailable ({e}); sharing the locked device");
+                fallback_error = Some(e.to_string());
+                attempt(device.as_deref(), false)
+                    .map_err(|open_err| format!("{e} (shared mode also failed: {open_err})"))
+            }
             Err(e) if was_exclusive || target_direct => {
                 log::warn!("exclusive output unavailable ({e}); using the default device");
                 fallback_error = Some(e.to_string());
@@ -1034,7 +1164,23 @@ impl Engine {
         // rebuild after this one stops chasing hardware that has left; nothing
         // here re-attaches a device that comes back.
         if output.device_missing {
+            if self.locked {
+                // Gone between looking and opening: `open_output` put the
+                // system default in its place, which a locked output does
+                // not take.
+                drop(output);
+                self.wait_for_device();
+                return Err("the output is locked to a device that is not connected".into());
+            }
             self.drop_lost_device();
+        }
+        if let Some(device) = self.waiting_for.take() {
+            // Opened, so not waiting any more — but only the device waited
+            // for is news; a switch to another one meanwhile is not.
+            if self.preferred_device.as_deref() == Some(device.as_str()) {
+                log::info!("locked output device {device} is back");
+                self.emit(EngineEvent::LockedDeviceReturned { device });
+            }
         }
         if let Some(message) = fallback_error {
             self.emit(EngineEvent::Error {
@@ -1088,14 +1234,18 @@ impl Engine {
     /// Request the callback to drain the ring, wait for the ack, and resync
     /// the producer-side frame counter.
     fn flush_ring(&mut self) {
-        let generation = self.shared.request_flush();
-        let deadline = Instant::now() + Duration::from_millis(250);
-        while !self.shared.flush_complete(generation) {
-            if Instant::now() > deadline {
-                log::warn!("ring flush timed out (audio stream stalled?)");
-                break;
+        // With no stream there is no callback to drain the ring, and no need
+        // for one: the next stream comes with a fresh ring (`rebuild_output`).
+        if !self.output.is_closed() {
+            let generation = self.shared.request_flush();
+            let deadline = Instant::now() + Duration::from_millis(250);
+            while !self.shared.flush_complete(generation) {
+                if Instant::now() > deadline {
+                    log::warn!("ring flush timed out (audio stream stalled?)");
+                    break;
+                }
+                std::thread::sleep(Duration::from_millis(1));
             }
-            std::thread::sleep(Duration::from_millis(1));
         }
         self.frames_pushed = self.shared.frames_played.load(Ordering::Relaxed);
         // Any starvation the callback flagged before the flush is stale now.
@@ -1108,6 +1258,13 @@ impl Engine {
     /// any forward progress happened (used to decide sleeping).
     fn pump(&mut self) -> bool {
         if self.state == PlaybackState::Stopped {
+            return false;
+        }
+        // No stream: the ring goes when the output reopens, so whatever were
+        // decoded into it now would never be heard — a song loaded while the
+        // locked device is away would lose its opening. Decode once there is
+        // somewhere to play it.
+        if self.output.is_closed() {
             return false;
         }
         if self.rate_switch.is_some() {
@@ -1559,6 +1716,11 @@ impl Engine {
     /// Publish the current audio chain (source → DSP → output).
     fn emit_signal_path(&self) {
         let Some(current) = self.current.as_ref() else { return };
+        // No stream, no path to show: the last one stays up until the output
+        // reopens, which publishes it again (`rebuild_output`).
+        if self.output.is_closed() {
+            return;
+        }
         let ext = current.src.ext_hint.as_deref().unwrap_or("").to_lowercase();
         let lossless_source = matches!(ext.as_str(), "flac" | "wav" | "alac" | "aiff" | "aif" | "ape");
         let source_rate = current.decoder.sample_rate();

@@ -18,6 +18,7 @@ const desk: DeviceConfig = {
   device: "coreaudio:dac",
   matchSourceRate: true,
   exclusiveOutput: true,
+  lockDevice: false,
   hqplayer: null,
 };
 const speakers: DeviceConfig = {
@@ -26,6 +27,7 @@ const speakers: DeviceConfig = {
   device: null,
   matchSourceRate: false,
   exclusiveOutput: false,
+  lockDevice: false,
   hqplayer: null,
 };
 const prefs = { deviceConfigs: [desk, speakers], activeDeviceConfig: "desk" };

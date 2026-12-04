@@ -76,6 +76,19 @@ export function initEngineBridge() {
     useUiStore.getState().showToast(getT()("toast.outputDeviceLost"));
   });
 
+  // The active config is locked to its device: the engine paused to wait for
+  // it, and the config stays the active one, so there is nothing to mirror —
+  // only the news, and a device list that changed.
+  void on("player:device-missing", () => {
+    void queryClient.invalidateQueries({ queryKey: ["audio-devices"] });
+    useUiStore.getState().showToast(getT()("toast.outputDeviceMissing"));
+  });
+
+  void on("player:device-returned", () => {
+    void queryClient.invalidateQueries({ queryKey: ["audio-devices"] });
+    useUiStore.getState().showToast(getT()("toast.outputDeviceReturned"));
+  });
+
   // HQPlayer's volume, turned in HQPlayer or read on connecting. Only mirrored:
   // setting it through the store would send it straight back.
   void on("player:volume", ({ volume }) => {

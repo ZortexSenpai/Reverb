@@ -38,6 +38,13 @@ export interface EventMap {
   "player:format": { sampleRate: number };
   /** The configured output device vanished; the backend is on the system default. */
   "player:device-lost": { device: string };
+  /**
+   * The active config is locked to this device and it is not there: playback
+   * is paused, waiting for it. Sent again when playing is asked for meanwhile.
+   */
+  "player:device-missing": { device: string };
+  /** The device `player:device-missing` waited for is back; playback stays paused. */
+  "player:device-returned": { device: string };
   /** HQPlayer's own volume moved (or was read on connecting); 0–1, like the slider. */
   "player:volume": { volume: number };
   "eq:state": import("../subsonic/types").EqState;

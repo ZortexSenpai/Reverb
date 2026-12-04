@@ -21,6 +21,8 @@ the theme's character and rebuild — it's picked up automatically:
 | Xilonen        | `xilonen.png` / …                         |
 | Escoffier      | `escoffier.png` / …                       |
 | Lauma          | `lauma.png` / …                           |
+| Yoimiya        | `yoimiya.png` / …                         |
+| Vodyanitsa     | `vodyanitsa.png` / …                      |
 
 Tall images with a transparent background (character renders / splash cut-outs)
 look best: the art is anchored bottom-right of the content area and fades out

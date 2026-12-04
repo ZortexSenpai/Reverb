@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900">
+  <!-- Vodyanitsa: the singing water spirit — a crystal fluke breaking a frozen lake, a ribbon of song, pearls and snow. -->
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#1f8fa3" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#1f8fa3" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fluke" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#8fd3e8"/>
+      <stop offset="1" stop-color="#a98be2"/>
+    </linearGradient>
+    <radialGradient id="pearl" cx="35%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.5" stop-color="#dbe5ec"/>
+      <stop offset="1" stop-color="#93a9bb"/>
+    </radialGradient>
+    <circle id="bead" r="8" fill="url(#pearl)"/>
+    <g id="note">
+      <ellipse rx="9" ry="6.5" transform="rotate(-20)"/>
+      <path d="M8-3V-46" stroke-width="2.5"/>
+      <path d="M8-46c4 10 16 14 14 28" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <g id="flower" fill="#f3f8fa">
+      <ellipse cy="-10" rx="6" ry="10" transform="rotate(45)"/>
+      <ellipse cy="-10" rx="6" ry="10" transform="rotate(135)"/>
+      <ellipse cy="-10" rx="6" ry="10" transform="rotate(225)"/>
+      <ellipse cy="-10" rx="6" ry="10" transform="rotate(315)"/>
+      <circle r="3.5" fill="#8fd3e8"/>
+    </g>
+    <path id="flake" d="M0-14V14M-12.1-7L12.1 7M-12.1 7L12.1-7M-4-10L0-6 4-10M-4 10L0 6 4 10"
+          fill="none" stroke="#d6dfe4" stroke-width="2" stroke-linecap="round"/>
+    <path id="staff" d="M40 560C180 470 260 520 360 420S520 230 640 200" fill="none"/>
+  </defs>
+  <circle cx="400" cy="560" r="330" fill="url(#glow)"/>
+  <!-- Snow over the lake -->
+  <g opacity="0.6">
+    <use href="#flake" transform="translate(300 90)"/>
+    <use href="#flake" transform="translate(440 140) scale(0.7)"/>
+    <use href="#flake" transform="translate(80 380) scale(0.8)"/>
+    <use href="#flake" transform="translate(585 330) scale(0.6)"/>
+    <use href="#flake" transform="translate(190 260) scale(0.5)"/>
+  </g>
+  <!-- A ribbon of song -->
+  <g stroke="#d6dfe4" stroke-opacity="0.35" stroke-width="1.5">
+    <use href="#staff" transform="translate(0 -12)"/>
+    <use href="#staff"/>
+    <use href="#staff" transform="translate(0 12)"/>
+  </g>
+  <g fill="#d6dfe4" stroke="#d6dfe4" fill-opacity="0.85" stroke-opacity="0.85">
+    <use href="#note" transform="translate(135 520) scale(0.8)"/>
+    <use href="#note" transform="translate(215 488)"/>
+    <use href="#note" transform="translate(532 245)"/>
+    <ellipse cx="442" cy="340" rx="9" ry="6.5" transform="rotate(-20 442 340)"/>
+    <ellipse cx="479" cy="295" rx="9" ry="6.5" transform="rotate(-20 479 295)"/>
+    <path d="M450 337V294M487 292V249" stroke-width="2.5"/>
+    <path d="M450 294L487 249" stroke-width="6"/>
+  </g>
+  <!-- Ripples on the water -->
+  <g fill="none" stroke="#8fd3e8" stroke-width="2">
+    <ellipse cx="410" cy="770" rx="70" ry="12" stroke-opacity="0.45"/>
+    <ellipse cx="410" cy="770" rx="135" ry="24" stroke-opacity="0.3"/>
+    <ellipse cx="410" cy="770" rx="205" ry="40" stroke-opacity="0.16"/>
+  </g>
+  <g fill="none" stroke="#8fd3e8" stroke-opacity="0.22" stroke-width="2" stroke-linecap="round">
+    <path d="M240 830h60M420 850h90M330 875h50"/>
+  </g>
+  <!-- Crystal tail and fluke rising from the lake -->
+  <g transform="translate(410 770) rotate(8) scale(1.2)">
+    <path d="M-36 0C-34-60-14-110-4-150H12C14-110 30-60 36 0Z" fill="#1d5a63" stroke="#8fd3e8" stroke-opacity="0.6" stroke-width="1.5"/>
+    <path d="M-28-30L0-50 28-30M-20-70L2-88 22-70M-10-110L4-122 16-110" fill="none" stroke="#bfe8f2" stroke-opacity="0.4" stroke-width="1.5"/>
+    <path d="M-4-148C-30-160-60-190-80-232-50-222-20-205 4-184 30-200 60-212 92-216 72-178 40-158 12-148Z"
+          fill="url(#fluke)" fill-opacity="0.9" stroke="#e4f2f2" stroke-opacity="0.5" stroke-width="1.2"/>
+    <path d="M2-170C-20-185-40-200-58-218M8-170C34-186 56-198 74-208" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.2"/>
+  </g>
+  <path d="M350 770A60 11 0 0 0 470 770" fill="none" stroke="#8fd3e8" stroke-opacity="0.55" stroke-width="2.5"/>
+  <!-- Pearls rising like bubbles, and spray -->
+  <use href="#bead" transform="translate(520 640)"/>
+  <use href="#bead" transform="translate(548 598) scale(0.6)"/>
+  <use href="#bead" transform="translate(300 690) scale(0.8)"/>
+  <use href="#bead" transform="translate(575 470) scale(0.7)"/>
+  <use href="#bead" transform="translate(250 600) scale(0.5)"/>
+  <g fill="#bfe8f2" fill-opacity="0.7">
+    <circle cx="335" cy="590" r="4"/><circle cx="560" cy="540" r="3"/><circle cx="330" cy="630" r="2.5"/>
+  </g>
+  <!-- White four-petal flowers -->
+  <use href="#flower" transform="translate(560 120) scale(1.3)" opacity="0.85"/>
+  <use href="#flower" transform="translate(120 180) scale(0.9)" opacity="0.6"/>
+  <use href="#flower" transform="translate(575 850)" opacity="0.75"/>
+  <use href="#flower" transform="translate(170 790) scale(0.8)" opacity="0.6"/>
+</svg>

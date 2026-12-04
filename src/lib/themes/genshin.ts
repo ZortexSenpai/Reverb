@@ -54,6 +54,8 @@ export const GENSHIN_THEMES: GenshinTheme[] = [
   { value: "genshin-xilonen", label: "Xilonen", slug: "xilonen" },
   { value: "genshin-escoffier", label: "Escoffier", slug: "escoffier" },
   { value: "genshin-lauma", label: "Lauma", slug: "lauma" },
+  { value: "genshin-yoimiya", label: "Yoimiya", slug: "yoimiya" },
+  { value: "genshin-vodyanitsa", label: "Vodyanitsa", slug: "vodyanitsa" },
 ];
 
 export interface ThemeArt {

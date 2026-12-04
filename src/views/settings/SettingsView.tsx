@@ -38,8 +38,10 @@ import { MultiSelect } from "../../components/ui/MultiSelect";
 import { ConfirmDialog } from "../../components/ui/Dialogs";
 import {
   activeDeviceConfig,
+  AUDIO_SECTION_ID,
   canGoExclusive,
   deleteDeviceConfig,
+  deviceConfigSummary,
   deviceLabel,
   HQPLAYER_DEFAULT_PORT,
   hqplayerAddress,
@@ -409,26 +411,6 @@ function AudioSection() {
   const [editing, setEditing] = useState<{ config: DeviceConfig; isNew: boolean } | null>(null);
   const [deleting, setDeleting] = useState<DeviceConfig | null>(null);
 
-  function summary(config: DeviceConfig): { text: string; missing: boolean } {
-    if (config.hqplayer) {
-      return {
-        text: t("settings.configHqplayer", { address: hqplayerAddress(config.hqplayer) }),
-        missing: false,
-      };
-    }
-    const missing = !isConnected(deviceList, config.device);
-    const device = missing
-      ? t("settings.deviceNotConnected")
-      : (deviceLabel(deviceList, config.device) ?? t("settings.systemDefault"));
-    const parts = [
-      device,
-      config.exclusiveOutput ? t("settings.configExclusive") : t("settings.configShared"),
-    ];
-    if (config.matchSourceRate) parts.push(t("settings.configMatchRate"));
-    if (config.lockDevice) parts.push(t("settings.configLocked"));
-    return { text: parts.join(" · "), missing };
-  }
-
   return (
     <SectionCard icon={Volume2} title={t("settings.audio")}>
       <div className="flex items-start justify-between gap-6 py-2">
@@ -465,7 +447,7 @@ function AudioSection() {
           onSelect={() => set({ activeDeviceConfig: null })}
         />
         {prefs.deviceConfigs.map((config) => {
-          const { text, missing } = summary(config);
+          const { text, missing } = deviceConfigSummary(config, deviceList, t);
           return (
             <DeviceConfigRow
               key={config.id}
@@ -504,6 +486,19 @@ function AudioSection() {
           </select>
         </SettingRow>
       )}
+
+      <SettingRow label={t("settings.outputPicker")} hint={t("settings.outputPickerHint")}>
+        <Toggle
+          checked={prefs.showOutputPicker}
+          onChange={(showOutputPicker) => set({ showOutputPicker })}
+        />
+      </SettingRow>
+      <SettingRow label={t("settings.eqButton")} hint={t("settings.eqButtonHint")}>
+        <Toggle
+          checked={prefs.showEqButton}
+          onChange={(showEqButton) => set({ showEqButton })}
+        />
+      </SettingRow>
 
       {/* Reverb's own stream; with HQPlayer playing there is none, and the
           signal path shows HQPlayer's rate instead. */}
@@ -2083,7 +2078,9 @@ export function SettingsView() {
         <AppearanceSection />
         <FullScreenPlayerSection />
         <PlaybackSection />
-        <AudioSection />
+        <div id={AUDIO_SECTION_ID} className="mt-4">
+          <AudioSection />
+        </div>
         <div id={EQ_SECTION_ID} className="mt-4">
           <EqSection />
         </div>

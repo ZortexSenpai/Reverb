@@ -59,6 +59,9 @@ export const es: Messages = {
   "player.mute": "Silenciar",
   "player.unmute": "Activar sonido",
   "player.volume": "Volumen",
+  "player.outputHeading": "Salida",
+  "player.outputSystemDefaultHint": "Compartido, a la frecuencia propia del dispositivo",
+  "player.manageDeviceConfigs": "Gestionar configuraciones de dispositivo",
   "player.repeat": "Repetición: {mode}",
   "repeat.off": "desactivada",
   "repeat.all": "todo",
@@ -470,6 +473,12 @@ export const es: Messages = {
   "settings.startupDeviceConfigHint":
     "La configuración de dispositivo con la que arranca Reverb, sea cual sea la que estaba en uso al cerrarlo. “Última usada” continúa donde lo dejaste.",
   "settings.startupDeviceConfigLastUsed": "Última usada",
+  "settings.outputPicker": "Selector de salida en la barra de reproducción",
+  "settings.outputPickerHint":
+    "Un botón junto al volumen para cambiar de configuración de dispositivo sin abrir Ajustes.",
+  "settings.eqButton": "Botón del ecualizador paramétrico en la barra de reproducción",
+  "settings.eqButtonHint":
+    "Abre el ecualizador más abajo. Ctrl+E (⌘E en Mac) funciona en cualquier caso.",
   "settings.deviceConfigName": "Nombre",
   "settings.deviceConfigNameHint": "Déjalo vacío para usar el nombre del dispositivo.",
   "settings.systemDefaultConfigHint":

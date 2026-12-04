@@ -9,6 +9,7 @@ import { ArtistLinks } from "../library/ArtistLinks";
 import { CoverImage } from "../library/CoverImage";
 import { StarButton } from "../library/StarButton";
 import { IconButton } from "../ui/Button";
+import { OutputPicker } from "../player/OutputPicker";
 import { SeekBar } from "../player/SeekBar";
 import { SignalPathIndicator } from "../player/SignalPathIndicator";
 import { TransportControls } from "../player/TransportControls";
@@ -41,6 +42,7 @@ export function PlayerBar() {
   const { setQueuePanelOpen, setNowPlayingOpen } = useUiStore.getState();
   const queuePanelOpen = useUiStore((s) => s.queuePanelOpen);
   const liquid = usePrefsStore((s) => s.prefs.layout) === "liquid";
+  const showEqButton = usePrefsStore((s) => s.prefs.showEqButton);
   const navigate = useNavigate();
 
   const song = item?.song;
@@ -94,9 +96,11 @@ export function PlayerBar() {
       {/* Right controls */}
       <div className="flex w-64 items-center justify-end gap-1">
         <SignalPathIndicator />
-        <IconButton label={t("player.eqInSettings")} onClick={() => navigate(EQ_PATH)}>
-          <SlidersVertical className="size-4" />
-        </IconButton>
+        {showEqButton && (
+          <IconButton label={t("player.eqInSettings")} onClick={() => navigate(EQ_PATH)}>
+            <SlidersVertical className="size-4" />
+          </IconButton>
+        )}
         <IconButton
           label={t("queue.title")}
           onClick={() => setQueuePanelOpen(!queuePanelOpen)}
@@ -104,6 +108,7 @@ export function PlayerBar() {
         >
           <ListMusic className="size-4" />
         </IconButton>
+        <OutputPicker />
         <VolumeSlider />
       </div>
     </footer>

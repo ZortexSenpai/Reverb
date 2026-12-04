@@ -72,6 +72,9 @@ export const en = {
   "player.mute": "Mute",
   "player.unmute": "Unmute",
   "player.volume": "Volume",
+  "player.outputHeading": "Output",
+  "player.outputSystemDefaultHint": "Shared, at the device's own rate",
+  "player.manageDeviceConfigs": "Manage device configs",
   "player.repeat": "Repeat: {mode}",
   "repeat.off": "off",
   "repeat.all": "all",
@@ -495,6 +498,11 @@ export const en = {
   "settings.startupDeviceConfigHint":
     "Reverb starts on this config every time, whichever one was in use when it closed. “Last used” picks up where you left off.",
   "settings.startupDeviceConfigLastUsed": "Last used",
+  "settings.outputPicker": "Output picker in the player bar",
+  "settings.outputPickerHint":
+    "A button beside the volume that switches device configs without opening Settings.",
+  "settings.eqButton": "Parametric EQ button in the player bar",
+  "settings.eqButtonHint": "Opens the EQ below. Ctrl+E (⌘E on a Mac) works either way.",
   "settings.deviceConfigName": "Name",
   "settings.deviceConfigNameHint": "Leave empty to use the device's name.",
   "settings.systemDefaultConfigHint":

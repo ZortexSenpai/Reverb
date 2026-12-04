@@ -2,7 +2,12 @@
 // These helpers return preference patches; the prefs store persists them, and
 // the backend reopens the output when the setup they describe changes.
 
+import type { T } from "./i18n/core";
 import type { DeviceConfig, HqPlayerEndpoint, OutputDevice, Preferences } from "./subsonic/types";
+
+/** Settings' audio section, where device configs are made and edited. */
+export const AUDIO_SECTION_ID = "audio";
+export const AUDIO_PATH = `/settings#${AUDIO_SECTION_ID}`;
 
 /**
  * `startupDeviceConfig` value that starts every launch on the system default.
@@ -113,6 +118,35 @@ export function parsePort(text: string): number | null {
   if (!/^\d+$/.test(trimmed)) return null;
   const port = Number(trimmed);
   return port >= 1 && port <= 65535 ? port : null;
+}
+
+/**
+ * One line on what a config plays through and how: its device (or HQPlayer),
+ * shared or exclusive, and the options it turns on. `missing` when its device
+ * is not plugged in, in which case that is what the line leads with.
+ */
+export function deviceConfigSummary(
+  config: DeviceConfig,
+  devices: OutputDevice[] | undefined,
+  t: T,
+): { text: string; missing: boolean } {
+  if (config.hqplayer) {
+    return {
+      text: t("settings.configHqplayer", { address: hqplayerAddress(config.hqplayer) }),
+      missing: false,
+    };
+  }
+  const missing = !isConnected(devices, config.device);
+  const device = missing
+    ? t("settings.deviceNotConnected")
+    : (deviceLabel(devices, config.device) ?? t("settings.systemDefault"));
+  const parts = [
+    device,
+    config.exclusiveOutput ? t("settings.configExclusive") : t("settings.configShared"),
+  ];
+  if (config.matchSourceRate) parts.push(t("settings.configMatchRate"));
+  if (config.lockDevice) parts.push(t("settings.configLocked"));
+  return { text: parts.join(" · "), missing };
 }
 
 /** Whether a config's device is plugged in. Unknown counts as yes. */

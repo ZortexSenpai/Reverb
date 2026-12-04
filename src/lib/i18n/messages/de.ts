@@ -59,6 +59,9 @@ export const de: Messages = {
   "player.mute": "Stumm schalten",
   "player.unmute": "Stummschaltung aufheben",
   "player.volume": "Lautstärke",
+  "player.outputHeading": "Ausgabe",
+  "player.outputSystemDefaultHint": "Geteilt, mit der eigenen Abtastrate des Geräts",
+  "player.manageDeviceConfigs": "Gerätekonfigurationen verwalten",
   "player.repeat": "Wiederholung: {mode}",
   "repeat.off": "aus",
   "repeat.all": "alle",
@@ -470,6 +473,12 @@ export const de: Messages = {
   "settings.startupDeviceConfigHint":
     "Die Gerätekonfiguration, mit der Reverb startet, egal welche beim Beenden aktiv war. „Zuletzt verwendet“ macht dort weiter, wo du aufgehört hast.",
   "settings.startupDeviceConfigLastUsed": "Zuletzt verwendet",
+  "settings.outputPicker": "Ausgabewahl in der Player-Leiste",
+  "settings.outputPickerHint":
+    "Eine Schaltfläche neben der Lautstärke, die zwischen Gerätekonfigurationen wechselt, ohne die Einstellungen zu öffnen.",
+  "settings.eqButton": "Schaltfläche für den parametrischen EQ in der Player-Leiste",
+  "settings.eqButtonHint":
+    "Öffnet den EQ weiter unten. Strg+E (⌘E auf dem Mac) funktioniert in jedem Fall.",
   "settings.deviceConfigName": "Name",
   "settings.deviceConfigNameHint": "Leer lassen, um den Namen des Geräts zu verwenden.",
   "settings.systemDefaultConfigHint":

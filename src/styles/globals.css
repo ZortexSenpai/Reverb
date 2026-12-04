@@ -783,6 +783,46 @@ html[data-scheme="light"] {
   --theme-art-opacity: 0.4;
 }
 
+/* Yoimiya — Naganohara Fireworks' Queen of the Summer Festival: festival-night
+   indigo lit by firework orange and lantern gold. */
+[data-theme="genshin-yoimiya"] {
+  --color-bg: #12111f;
+  --color-surface: #19182b;
+  --color-surface-2: #23213a;
+  --color-edge: #34304f;
+  --color-text: #f7ece2;
+  --color-dim: #c9b8b0;
+  --color-faint: #82768e;
+  --color-accent: #e4692a;
+  --color-accent-bright: #f7883f;
+  --color-danger: #ff5c7a;
+  --color-eq-curve: #ffcf5a;
+  --scrollbar-thumb: #34304f;
+  --scrollbar-thumb-hover: #463f67;
+  --theme-ornament: #e6b55a;
+  --theme-art-opacity: 0.4;
+}
+
+/* Vodyanitsa — the Royal Troupe's prima donna, a singing water spirit of
+   Snezhnaya: deep-lake teal, pearl, and the violet shimmer of her fin. */
+[data-theme="genshin-vodyanitsa"] {
+  --color-bg: #0a1619;
+  --color-surface: #0f1f23;
+  --color-surface-2: #16292e;
+  --color-edge: #223a40;
+  --color-text: #e4f2f2;
+  --color-dim: #a2c0c1;
+  --color-faint: #628184;
+  --color-accent: #1f8fa3;
+  --color-accent-bright: #3aaabb;
+  --color-danger: #ff6b85;
+  --color-eq-curve: #b59ae8;
+  --scrollbar-thumb: #223a40;
+  --scrollbar-thumb-hover: #2f4c53;
+  --theme-ornament: #d6dfe4;
+  --theme-art-opacity: 0.4;
+}
+
 /* Background art layer (AppShell). Anchored bottom-right above the player
    bar and faded out to the left so it never sits under the text column. */
 .theme-art {

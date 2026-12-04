@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 90">
+  <!-- A festival goldfish bag sitting on the bar, under a pair of small fireworks. -->
+  <defs>
+    <g id="ray">
+      <path d="M0-6V-16" stroke-width="2.2" stroke-linecap="round"/>
+      <circle cy="-20.5" r="2"/>
+    </g>
+    <g id="pop">
+      <use href="#ray"/><use href="#ray" transform="rotate(45)"/>
+      <use href="#ray" transform="rotate(90)"/><use href="#ray" transform="rotate(135)"/>
+      <use href="#ray" transform="rotate(180)"/><use href="#ray" transform="rotate(225)"/>
+      <use href="#ray" transform="rotate(270)"/><use href="#ray" transform="rotate(315)"/>
+      <circle r="3"/>
+    </g>
+    <clipPath id="bag"><path d="M96 22C94 28 88 32 82 38 68 50 66 70 74 80 82 90 118 90 126 80 134 70 132 50 118 38 112 32 106 28 104 22Z"/></clipPath>
+  </defs>
+  <use href="#pop" transform="translate(36 40)" stroke="#ffcf5a" fill="#ffcf5a"/>
+  <use href="#pop" transform="translate(156 30) scale(0.6)" stroke="#ff7a9a" fill="#ff7a9a"/>
+  <!-- Goldfish bag -->
+  <path d="M100 2C92 2 90 10 100 20 110 10 108 2 100 2Z" fill="none" stroke="#e6b55a" stroke-width="1.6"/>
+  <path d="M96 22C94 28 88 32 82 38 68 50 66 70 74 80 82 90 118 90 126 80 134 70 132 50 118 38 112 32 106 28 104 22Z" fill="#7fc4ff" fill-opacity="0.1"/>
+  <path d="M60 46H75Q87.5 42 100 46T125 46H140V92H60Z" clip-path="url(#bag)" fill="#7fc4ff" fill-opacity="0.32"/>
+  <path d="M75 46Q87.5 42 100 46T125 46" fill="none" stroke="#fff3dc" stroke-opacity="0.6" stroke-width="1.2"/>
+  <path d="M96 22C94 28 88 32 82 38 68 50 66 70 74 80 82 90 118 90 126 80 134 70 132 50 118 38 112 32 106 28 104 22Z" fill="none" stroke="#fff3dc" stroke-opacity="0.7" stroke-width="1.4"/>
+  <path d="M93 21h14" stroke="#e4692a" stroke-width="4" stroke-linecap="round"/>
+  <g transform="translate(94 67) scale(0.3)">
+    <path d="M30 0C48-14 72-36 100-34 88-20 80-8 78 2 82 12 90 24 100 36 72 36 48 16 30 0Z" fill="#ff9a48" fill-opacity="0.8"/>
+    <path d="M-46 0C-40-22-14-30 10-24 28-20 36-8 36 0 36 8 28 20 10 24-14 30-40 22-46 0Z" fill="#e4692a"/>
+    <path d="M-8-25C0-42 18-42 24-21Z" fill="#ff9a48"/>
+    <circle cx="-30" cy="-6" r="6" fill="#fff3dc"/>
+    <circle cx="-31" cy="-6" r="3.2" fill="#12111f"/>
+  </g>
+  <g fill="none" stroke="#fff3dc" stroke-opacity="0.6" stroke-width="1">
+    <circle cx="86" cy="56" r="1.8"/><circle cx="89" cy="51" r="1.2"/>
+  </g>
+  <path d="M80 54C76 62 77 72 82 78" fill="none" stroke="#fff3dc" stroke-opacity="0.45" stroke-width="2" stroke-linecap="round"/>
+</svg>

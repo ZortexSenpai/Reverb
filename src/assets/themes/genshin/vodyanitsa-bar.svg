@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 90">
+  <!-- A crystal fluke breaking the surface of the bar, with a song and a few pearls. -->
+  <defs>
+    <linearGradient id="fluke" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#8fd3e8"/>
+      <stop offset="1" stop-color="#a98be2"/>
+    </linearGradient>
+    <radialGradient id="pearl" cx="35%" cy="35%" r="70%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.5" stop-color="#dbe5ec"/>
+      <stop offset="1" stop-color="#93a9bb"/>
+    </radialGradient>
+    <g id="note">
+      <ellipse rx="9" ry="6.5" transform="rotate(-20)"/>
+      <path d="M8-3V-46" stroke-width="3"/>
+      <path d="M8-46c4 10 16 14 14 28" fill="none" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <g fill="#d6dfe4" stroke="#d6dfe4">
+    <use href="#note" transform="translate(40 62) scale(0.75)"/>
+    <use href="#note" transform="translate(62 38) scale(0.5)" fill-opacity="0.7" stroke-opacity="0.7"/>
+  </g>
+  <g transform="translate(110 92) rotate(8) scale(0.34)">
+    <path d="M-36 0C-34-60-14-110-4-150H12C14-110 30-60 36 0Z" fill="#1d5a63" stroke="#8fd3e8" stroke-width="3"/>
+    <path d="M-28-30L0-50 28-30M-20-70L2-88 22-70M-10-110L4-122 16-110" fill="none" stroke="#bfe8f2" stroke-opacity="0.5" stroke-width="3"/>
+    <path d="M-4-148C-30-160-60-190-80-232-50-222-20-205 4-184 30-200 60-212 92-216 72-178 40-158 12-148Z"
+          fill="url(#fluke)" stroke="#e4f2f2" stroke-opacity="0.6" stroke-width="3"/>
+  </g>
+  <path d="M80 82Q110 92 140 82" fill="none" stroke="#bfe8f2" stroke-opacity="0.7" stroke-width="1.6" stroke-linecap="round"/>
+  <g fill="#bfe8f2" fill-opacity="0.8">
+    <circle cx="80" cy="66" r="2"/><circle cx="148" cy="40" r="1.6"/>
+  </g>
+  <circle cx="156" cy="70" r="6" fill="url(#pearl)"/>
+  <circle cx="166" cy="54" r="3.5" fill="url(#pearl)"/>
+</svg>

@@ -59,6 +59,9 @@ export const fr: Messages = {
   "player.mute": "Couper le son",
   "player.unmute": "Rétablir le son",
   "player.volume": "Volume",
+  "player.outputHeading": "Sortie",
+  "player.outputSystemDefaultHint": "Partagé, à la fréquence propre du périphérique",
+  "player.manageDeviceConfigs": "Gérer les configurations de périphérique",
   "player.repeat": "Répétition : {mode}",
   "repeat.off": "désactivée",
   "repeat.all": "tout",
@@ -471,6 +474,12 @@ export const fr: Messages = {
   "settings.startupDeviceConfigHint":
     "La configuration de périphérique avec laquelle Reverb démarre, quelle que soit celle utilisée à sa fermeture. « Dernière utilisée » reprend là où vous vous étiez arrêté.",
   "settings.startupDeviceConfigLastUsed": "Dernière utilisée",
+  "settings.outputPicker": "Sélecteur de sortie dans la barre de lecture",
+  "settings.outputPickerHint":
+    "Un bouton à côté du volume pour changer de configuration de périphérique sans ouvrir les réglages.",
+  "settings.eqButton": "Bouton de l'égaliseur paramétrique dans la barre de lecture",
+  "settings.eqButtonHint":
+    "Ouvre l'égaliseur plus bas. Ctrl+E (⌘E sur Mac) fonctionne dans tous les cas.",
   "settings.deviceConfigName": "Nom",
   "settings.deviceConfigNameHint": "Laissez vide pour utiliser le nom du périphérique.",
   "settings.systemDefaultConfigHint":

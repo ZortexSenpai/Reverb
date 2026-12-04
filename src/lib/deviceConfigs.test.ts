@@ -4,6 +4,7 @@ import {
   afterDeviceLost,
   canGoExclusive,
   deleteDeviceConfig,
+  deviceConfigSummary,
   deviceLabel,
   hqplayerAddress,
   isConnected,
@@ -12,6 +13,7 @@ import {
   STARTUP_SYSTEM_DEFAULT,
   startupDeviceConfig,
 } from "./deviceConfigs";
+import { translator } from "./i18n/core";
 import type { DeviceConfig, OutputDevice } from "./subsonic/types";
 
 const desk: DeviceConfig = {
@@ -146,6 +148,37 @@ describe("devices", () => {
     expect(isConnected([mac, fiio], fiio.id)).toBe(true);
     expect(isConnected(undefined, fiio.id)).toBe(true);
     expect(isConnected([], null)).toBe(true);
+  });
+});
+
+describe("deviceConfigSummary", () => {
+  const t = translator("en");
+  const fiioDesk: DeviceConfig = { ...desk, device: fiio.id, lockDevice: true };
+
+  it("names the device and how the config plays through it", () => {
+    expect(deviceConfigSummary(fiioDesk, [fiio], t)).toEqual({
+      text: "FiiO BTR17 · Exclusive · Matches source rate · Locked",
+      missing: false,
+    });
+    expect(deviceConfigSummary(speakers, [fiio], t)).toEqual({
+      text: "System default · Shared",
+      missing: false,
+    });
+  });
+
+  it("leads with an unplugged device", () => {
+    expect(deviceConfigSummary(fiioDesk, [mac], t)).toEqual({
+      text: "Device not connected · Exclusive · Matches source rate · Locked",
+      missing: true,
+    });
+  });
+
+  it("names the HQPlayer an HQPlayer config hands playback to", () => {
+    const hq = { ...desk, hqplayer: { host: "studio.local", port: 4321 } };
+    expect(deviceConfigSummary(hq, [], t)).toEqual({
+      text: "HQPlayer at studio.local",
+      missing: false,
+    });
   });
 });
 

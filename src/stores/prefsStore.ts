@@ -147,6 +147,8 @@ const DEFAULT_PREFS: Preferences = {
   deviceConfigs: [],
   activeDeviceConfig: null,
   startupDeviceConfig: null,
+  showOutputPicker: false,
+  showEqButton: true,
   streamingFormat: "raw",
   replayGain: { mode: "off", preampDb: 0, clipProtection: true, fallbackDb: 0 },
   crossfadeSecs: 0,

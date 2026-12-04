@@ -103,6 +103,12 @@ pub struct Preferences {
     /// when Reverb closed — or [`STARTUP_SYSTEM_DEFAULT`] for none. `None` —
     /// or an id no config has — starts on the one last active.
     pub startup_device_config: Option<String>,
+    /// Show a device config picker in the player bar, beside the volume. Off
+    /// by default: switching is a Settings job until the listener asks.
+    pub show_output_picker: bool,
+    /// Show the button that opens the parametric EQ in the player bar. On by
+    /// default, as it was before it could be hidden.
+    pub show_eq_button: bool,
     /// "raw" for the original file, or "mp3-320" / "mp3-192" / "mp3-128"
     /// for server-side transcoding.
     pub streaming_format: String,
@@ -185,6 +191,8 @@ impl Default for Preferences {
             device_configs: Vec::new(),
             active_device_config: None,
             startup_device_config: None,
+            show_output_picker: false,
+            show_eq_button: true,
             streaming_format: "raw".into(),
             replay_gain: ReplayGainSettings::default(),
             crossfade_secs: 0,
@@ -426,7 +434,9 @@ mod tests {
             "seekBarThickness": "thick",
             "syncQueue": false,
             "checkForUpdates": false,
-            "discordPresence": true
+            "discordPresence": true,
+            "showOutputPicker": true,
+            "showEqButton": false
         }"#;
         let prefs: Preferences = serde_json::from_str(raw).expect("camelCase names must match");
         assert!(prefs.direct_scrobble);
@@ -439,6 +449,8 @@ mod tests {
         assert!(!prefs.sync_queue);
         assert!(!prefs.check_for_updates);
         assert!(prefs.discord_presence);
+        assert!(prefs.show_output_picker);
+        assert!(!prefs.show_eq_button);
 
         // ...and come back out under the same names.
         let back = serde_json::to_value(&prefs).unwrap();
@@ -452,6 +464,8 @@ mod tests {
         assert_eq!(back["syncQueue"], serde_json::json!(false));
         assert_eq!(back["checkForUpdates"], serde_json::json!(false));
         assert_eq!(back["discordPresence"], serde_json::json!(true));
+        assert_eq!(back["showOutputPicker"], serde_json::json!(true));
+        assert_eq!(back["showEqButton"], serde_json::json!(false));
     }
 
     /// Before ListenBrainz, direct scrobbling was "Last.fm only". A settings
@@ -790,6 +804,8 @@ mod tests {
         assert_eq!(s.prefs.output(), OutputSettings::default());
         assert!(s.prefs.check_for_updates, "update checks default to on");
         assert!(!s.prefs.discord_presence, "Discord presence defaults to off");
+        assert!(!s.prefs.show_output_picker, "the player bar output picker defaults to off");
+        assert!(s.prefs.show_eq_button, "the player bar EQ button stays shown");
         // And the new shape round-trips.
         let back = serde_json::to_string(&s).unwrap();
         let s2: Settings = serde_json::from_str(&back).unwrap();

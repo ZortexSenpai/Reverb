@@ -433,6 +433,10 @@ export interface Preferences {
    * launch, before the engine opens.
    */
   startupDeviceConfig: string | null;
+  /** Show a device config picker in the player bar, beside the volume. */
+  showOutputPicker: boolean;
+  /** Show the button that opens the parametric EQ in the player bar. */
+  showEqButton: boolean;
   streamingFormat: StreamingFormat;
   replayGain: ReplayGainSettings;
   /** Crossfade between tracks in seconds (0 = gapless). */

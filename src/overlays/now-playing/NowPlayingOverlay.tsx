@@ -15,6 +15,7 @@ import { CoverImage } from "../../components/library/CoverImage";
 import { EntityGenreBubbles } from "../../components/library/GenreBubbles";
 import { StarButton } from "../../components/library/StarButton";
 import { IconButton } from "../../components/ui/Button";
+import { OutputPicker } from "../../components/player/OutputPicker";
 import { SeekBar } from "../../components/player/SeekBar";
 import { SignalPathIndicator } from "../../components/player/SignalPathIndicator";
 import { TransportControls } from "../../components/player/TransportControls";
@@ -235,6 +236,7 @@ export function NowPlayingOverlay() {
               <TransportControls />
               <div className="absolute right-0 flex items-center gap-1">
                 <SignalPathIndicator />
+                <OutputPicker />
                 <VolumeSlider />
               </div>
             </div>

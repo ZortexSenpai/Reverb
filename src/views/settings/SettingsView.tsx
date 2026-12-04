@@ -46,6 +46,7 @@ import {
   isConnected,
   parsePort,
   saveDeviceConfig,
+  startupDeviceConfig,
 } from "../../lib/deviceConfigs";
 import { formatSampleRate } from "../../lib/format";
 import { LANGUAGE_NAMES, LOCALES, useT, type MessageKey, type T } from "../../lib/i18n";
@@ -478,6 +479,28 @@ function AudioSection() {
           );
         })}
       </div>
+
+      {/* Only worth asking once there is a config to start on. Reads the
+          resolved config, so one deleted elsewhere shows as "Last used". */}
+      {prefs.deviceConfigs.length > 0 && (
+        <SettingRow
+          label={t("settings.startupDeviceConfig")}
+          hint={t("settings.startupDeviceConfigHint")}
+        >
+          <select
+            className={selectClass}
+            value={startupDeviceConfig(prefs)?.id ?? ""}
+            onChange={(e) => set({ startupDeviceConfig: e.target.value || null })}
+          >
+            <option value="">{t("settings.startupDeviceConfigLastUsed")}</option>
+            {prefs.deviceConfigs.map((config) => (
+              <option key={config.id} value={config.id}>
+                {config.name}
+              </option>
+            ))}
+          </select>
+        </SettingRow>
+      )}
 
       {/* Reverb's own stream; with HQPlayer playing there is none, and the
           signal path shows HQPlayer's rate instead. */}

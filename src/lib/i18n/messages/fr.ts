@@ -467,6 +467,10 @@ export const fr: Messages = {
   "settings.deleteDeviceConfigTitle": "Supprimer « {name} » ?",
   "settings.deleteActiveDeviceConfigBody":
     "Elle est en cours d'utilisation : la lecture passe sur le périphérique par défaut.",
+  "settings.startupDeviceConfig": "Configuration au démarrage",
+  "settings.startupDeviceConfigHint":
+    "La configuration de périphérique avec laquelle Reverb démarre, quelle que soit celle utilisée à sa fermeture. « Dernière utilisée » reprend là où vous vous étiez arrêté.",
+  "settings.startupDeviceConfigLastUsed": "Dernière utilisée",
   "settings.deviceConfigName": "Nom",
   "settings.deviceConfigNameHint": "Laissez vide pour utiliser le nom du périphérique.",
   "settings.systemDefaultConfigHint":

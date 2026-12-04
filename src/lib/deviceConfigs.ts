@@ -7,7 +7,10 @@ import type { DeviceConfig, HqPlayerEndpoint, OutputDevice, Preferences } from "
 /** The port HQPlayer listens for control on unless told otherwise. */
 export const HQPLAYER_DEFAULT_PORT = 4321;
 
-type ConfigPrefs = Pick<Preferences, "deviceConfigs" | "activeDeviceConfig">;
+type ConfigPrefs = Pick<
+  Preferences,
+  "deviceConfigs" | "activeDeviceConfig" | "startupDeviceConfig"
+>;
 
 /** The device config playing now; `null` means the system default. */
 export function activeDeviceConfig(prefs: ConfigPrefs): DeviceConfig | null {
@@ -24,17 +27,31 @@ export function saveDeviceConfig(prefs: ConfigPrefs, config: DeviceConfig): Conf
     return {
       deviceConfigs: prefs.deviceConfigs.map((c) => (c.id === config.id ? config : c)),
       activeDeviceConfig: prefs.activeDeviceConfig,
+      startupDeviceConfig: prefs.startupDeviceConfig,
     };
   }
-  return { deviceConfigs: [...prefs.deviceConfigs, config], activeDeviceConfig: config.id };
+  return {
+    deviceConfigs: [...prefs.deviceConfigs, config],
+    activeDeviceConfig: config.id,
+    startupDeviceConfig: prefs.startupDeviceConfig,
+  };
 }
 
-/** Delete a config. Deleting the active one moves playback to the system default. */
+/**
+ * Delete a config. Deleting the active one moves playback to the system
+ * default; deleting the startup one leaves launches on the one last active.
+ */
 export function deleteDeviceConfig(prefs: ConfigPrefs, id: string): ConfigPrefs {
   return {
     deviceConfigs: prefs.deviceConfigs.filter((c) => c.id !== id),
     activeDeviceConfig: prefs.activeDeviceConfig === id ? null : prefs.activeDeviceConfig,
+    startupDeviceConfig: prefs.startupDeviceConfig === id ? null : prefs.startupDeviceConfig,
   };
+}
+
+/** The config launches start on, or `null` to start on the one last active. */
+export function startupDeviceConfig(prefs: ConfigPrefs): DeviceConfig | null {
+  return prefs.deviceConfigs.find((c) => c.id === prefs.startupDeviceConfig) ?? null;
 }
 
 /**

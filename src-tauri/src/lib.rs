@@ -58,6 +58,15 @@ pub fn run() {
                 }
             }
 
+            // A startup device config is where every launch begins, whatever
+            // was active at the last quit. Switch before the engine is built
+            // from the preferences, so it opens that output first.
+            if let Some(id) = settings.get().prefs.startup_switch() {
+                if let Err(e) = settings.update(|s| s.prefs.active_device_config = Some(id)) {
+                    log::warn!("could not switch to the startup device config: {e}");
+                }
+            }
+
             let keychain = Keychain::new(config_dir);
             let subsonic = Arc::new(SubsonicClient::new());
 

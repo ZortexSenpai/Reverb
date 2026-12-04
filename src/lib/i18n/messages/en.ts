@@ -491,6 +491,10 @@ export const en = {
   "settings.deleteDeviceConfig": "Delete {name}",
   "settings.deleteDeviceConfigTitle": "Delete “{name}”?",
   "settings.deleteActiveDeviceConfigBody": "It is in use, so playback moves to the system default.",
+  "settings.startupDeviceConfig": "Config at startup",
+  "settings.startupDeviceConfigHint":
+    "Reverb starts on this config every time, whichever one was in use when it closed. “Last used” picks up where you left off.",
+  "settings.startupDeviceConfigLastUsed": "Last used",
   "settings.deviceConfigName": "Name",
   "settings.deviceConfigNameHint": "Leave empty to use the device's name.",
   "settings.systemDefaultConfigHint":

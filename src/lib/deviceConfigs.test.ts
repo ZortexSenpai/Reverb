@@ -9,6 +9,7 @@ import {
   isConnected,
   parsePort,
   saveDeviceConfig,
+  startupDeviceConfig,
 } from "./deviceConfigs";
 import type { DeviceConfig, OutputDevice } from "./subsonic/types";
 
@@ -30,7 +31,11 @@ const speakers: DeviceConfig = {
   lockDevice: false,
   hqplayer: null,
 };
-const prefs = { deviceConfigs: [desk, speakers], activeDeviceConfig: "desk" };
+const prefs = {
+  deviceConfigs: [desk, speakers],
+  activeDeviceConfig: "desk",
+  startupDeviceConfig: null,
+};
 
 describe("activeDeviceConfig", () => {
   it("finds the config by id", () => {
@@ -49,6 +54,7 @@ describe("saveDeviceConfig", () => {
     expect(saveDeviceConfig(prefs, fresh)).toEqual({
       deviceConfigs: [desk, speakers, fresh],
       activeDeviceConfig: "new",
+      startupDeviceConfig: null,
     });
   });
 
@@ -57,7 +63,15 @@ describe("saveDeviceConfig", () => {
     expect(saveDeviceConfig(prefs, renamed)).toEqual({
       deviceConfigs: [desk, renamed],
       activeDeviceConfig: "desk",
+      startupDeviceConfig: null,
     });
+  });
+
+  it("keeps the startup config", () => {
+    const withStartup = { ...prefs, startupDeviceConfig: "speakers" };
+    const fresh = { ...speakers, id: "new", name: "Headphones" };
+    expect(saveDeviceConfig(withStartup, fresh).startupDeviceConfig).toBe("speakers");
+    expect(saveDeviceConfig(withStartup, desk).startupDeviceConfig).toBe("speakers");
   });
 });
 
@@ -66,6 +80,7 @@ describe("deleteDeviceConfig", () => {
     expect(deleteDeviceConfig(prefs, "speakers")).toEqual({
       deviceConfigs: [desk],
       activeDeviceConfig: "desk",
+      startupDeviceConfig: null,
     });
   });
 
@@ -73,7 +88,25 @@ describe("deleteDeviceConfig", () => {
     expect(deleteDeviceConfig(prefs, "desk")).toEqual({
       deviceConfigs: [speakers],
       activeDeviceConfig: null,
+      startupDeviceConfig: null,
     });
+  });
+
+  it("drops the startup config when it goes, and only then", () => {
+    const withStartup = { ...prefs, startupDeviceConfig: "speakers" };
+    expect(deleteDeviceConfig(withStartup, "speakers").startupDeviceConfig).toBeNull();
+    expect(deleteDeviceConfig(withStartup, "desk").startupDeviceConfig).toBe("speakers");
+  });
+});
+
+describe("startupDeviceConfig", () => {
+  it("finds the config by id", () => {
+    expect(startupDeviceConfig({ ...prefs, startupDeviceConfig: "speakers" })).toBe(speakers);
+  });
+
+  it("is none without one, or with one that was deleted", () => {
+    expect(startupDeviceConfig(prefs)).toBeNull();
+    expect(startupDeviceConfig({ ...prefs, startupDeviceConfig: "gone" })).toBeNull();
   });
 });
 

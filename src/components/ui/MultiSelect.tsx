@@ -41,6 +41,7 @@ export function MultiSelect({
   onChange,
   label,
   emptyLabel,
+  disabled = false,
   className = "w-56",
 }: {
   options: MultiSelectOption[];
@@ -51,6 +52,8 @@ export function MultiSelect({
   label: string;
   /** Trigger text when nothing is selected; defaults to "None". */
   emptyLabel?: string;
+  /** Shown as it is, but cannot be opened. */
+  disabled?: boolean;
   className?: string;
 }) {
   const t = useT();
@@ -60,8 +63,13 @@ export function MultiSelect({
     <Popover.Root>
       <Popover.Trigger asChild>
         <button
+          // Not the default "submit": a trigger inside a form must not submit it.
+          type="button"
           aria-label={label}
-          className={`flex cursor-pointer items-center justify-between gap-2 rounded-md border border-edge bg-bg px-2.5 py-1.5 text-sm text-text transition-colors hover:border-dim focus:border-accent focus:outline-none ${className}`}
+          disabled={disabled}
+          className={`flex items-center justify-between gap-2 rounded-md border border-edge bg-bg px-2.5 py-1.5 text-sm text-text transition-colors focus:border-accent focus:outline-none ${
+            disabled ? "cursor-not-allowed opacity-40" : "cursor-pointer hover:border-dim"
+          } ${className}`}
         >
           <span className={`truncate ${chosen.length === 0 ? "text-faint" : ""}`}>
             {chosen.length === 0
@@ -85,6 +93,7 @@ export function MultiSelect({
             return (
               <button
                 key={value}
+                type="button"
                 role="option"
                 aria-selected={isSelected}
                 onClick={() => onChange(nextSelection(options, selected, value))}

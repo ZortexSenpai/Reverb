@@ -12,6 +12,7 @@ import {
   saveDeviceConfig,
   STARTUP_SYSTEM_DEFAULT,
   startupDeviceConfig,
+  supportedRatesText,
 } from "./deviceConfigs";
 import { translator } from "./i18n/core";
 import type { DeviceConfig, OutputDevice } from "./subsonic/types";
@@ -21,6 +22,7 @@ const desk: DeviceConfig = {
   name: "Desk DAC",
   device: "coreaudio:dac",
   matchSourceRate: true,
+  supportedRates: [],
   exclusiveOutput: true,
   lockDevice: false,
   hqplayer: null,
@@ -30,6 +32,7 @@ const speakers: DeviceConfig = {
   name: "Speakers",
   device: null,
   matchSourceRate: false,
+  supportedRates: [],
   exclusiveOutput: false,
   lockDevice: false,
   hqplayer: null,
@@ -166,6 +169,17 @@ describe("deviceConfigSummary", () => {
     });
   });
 
+  it("adds the rates rate matching may pick from, when it is limited to some", () => {
+    const limited = { ...fiioDesk, supportedRates: [96_000, 44_100, 48_000] };
+    expect(deviceConfigSummary(limited, [fiio], t).text).toBe(
+      "FiiO BTR17 · Exclusive · Matches source rate · 44.1/48.0/96.0 kHz · Locked",
+    );
+    // Without rate matching they mean nothing, so they go unsaid.
+    expect(
+      deviceConfigSummary({ ...limited, matchSourceRate: false }, [fiio], t).text,
+    ).toBe("FiiO BTR17 · Exclusive · Locked");
+  });
+
   it("leads with an unplugged device", () => {
     expect(deviceConfigSummary(fiioDesk, [mac], t)).toEqual({
       text: "Device not connected · Exclusive · Matches source rate · Locked",
@@ -227,5 +241,15 @@ describe("parsePort", () => {
     expect(parsePort("43.21")).toBeNull();
     expect(parsePort("-1")).toBeNull();
     expect(parsePort("http")).toBeNull();
+  });
+});
+
+describe("supportedRatesText", () => {
+  it("lists the rates lowest first, in kHz", () => {
+    expect(supportedRatesText([192_000, 44_100], translator("en"))).toBe("44.1/192.0 kHz");
+  });
+
+  it("writes them the language's way", () => {
+    expect(supportedRatesText([44_100, 48_000], translator("de"))).toBe("44,1/48,0 kHz");
   });
 });

@@ -48,6 +48,11 @@ pub struct DeviceConfig {
     pub device: Option<String>,
     /// Switch the device to each track's native sample rate (bit-perfect).
     pub match_source_rate: bool,
+    /// The sample rates, in Hz, the device can run at: rate matching plays a
+    /// track whose own rate is not one at 44.1 kHz (see
+    /// `reverb_core::audio::engine::output_rate_for`). Empty = any. Means
+    /// nothing without `match_source_rate`.
+    pub supported_rates: Vec<u32>,
     /// Take the output device exclusively (macOS hog mode / WASAPI exclusive).
     pub exclusive_output: bool,
     /// Play on `device` or nowhere: when it is not plugged in, pause and wait
@@ -251,6 +256,7 @@ impl Preferences {
             |config| OutputSettings {
                 device: config.device.clone(),
                 auto_rate: config.match_source_rate,
+                supported_rates: config.supported_rates.clone(),
                 exclusive: config.exclusive_output,
                 locked: config.lock_device,
             },
@@ -334,6 +340,7 @@ impl Settings {
             name,
             device: audio_device,
             match_source_rate,
+            supported_rates: Vec::new(),
             exclusive_output,
             lock_device: false,
             hqplayer: None,
@@ -585,6 +592,7 @@ mod tests {
             OutputSettings {
                 device: Some("coreaudio:BTR17-uid".into()),
                 auto_rate: true,
+                supported_rates: Vec::new(),
                 exclusive: true,
                 locked: false,
             },
@@ -614,7 +622,11 @@ mod tests {
         assert_eq!(s.prefs.device_configs[0].name, "System default");
         assert_eq!(
             s.prefs.output(),
-            OutputSettings { device: None, auto_rate: true, exclusive: false, locked: false }
+            OutputSettings {
+                auto_rate: true,
+                exclusive: false,
+                ..OutputSettings::default()
+            }
         );
     }
 
@@ -649,6 +661,7 @@ mod tests {
                     name: "Desk DAC".into(),
                     device: Some("coreaudio:dac".into()),
                     match_source_rate: true,
+                    supported_rates: Vec::new(),
                     exclusive_output: false,
                     lock_device: false,
                     hqplayer: None,
@@ -658,6 +671,7 @@ mod tests {
                     name: "Speakers".into(),
                     device: None,
                     match_source_rate: false,
+                    supported_rates: Vec::new(),
                     exclusive_output: true,
                     lock_device: false,
                     hqplayer: None,
@@ -670,7 +684,11 @@ mod tests {
         prefs.active_device_config = Some("speakers".into());
         assert_eq!(
             prefs.output(),
-            OutputSettings { device: None, auto_rate: false, exclusive: true, locked: false }
+            OutputSettings {
+                auto_rate: false,
+                exclusive: true,
+                ..OutputSettings::default()
+            }
         );
 
         prefs.active_device_config = Some("desk".into());
@@ -707,6 +725,7 @@ mod tests {
             PlaybackTarget::Local(OutputSettings {
                 device: Some("coreaudio:dac".into()),
                 auto_rate: false,
+                supported_rates: Vec::new(),
                 exclusive: true,
                 locked: false,
             })
@@ -733,6 +752,7 @@ mod tests {
             OutputSettings {
                 device: Some("coreaudio:dac".into()),
                 auto_rate: false,
+                supported_rates: Vec::new(),
                 exclusive: false,
                 locked: true,
             }
@@ -747,6 +767,33 @@ mod tests {
         let back = serde_json::to_value(&prefs).unwrap();
         assert_eq!(back["deviceConfigs"][0]["lockDevice"], serde_json::json!(true));
         assert_eq!(back["deviceConfigs"][1]["lockDevice"], serde_json::json!(false));
+    }
+
+    #[test]
+    fn a_config_tells_rate_matching_the_rates_its_device_runs_at() {
+        let raw = r#"{
+            "deviceConfigs": [
+                {"id": "desk", "name": "Desk DAC", "device": "coreaudio:dac",
+                 "matchSourceRate": true, "supportedRates": [44100, 48000, 96000]},
+                {"id": "old", "name": "Speakers", "device": "coreaudio:spk", "matchSourceRate": true}
+            ],
+            "activeDeviceConfig": "desk"
+        }"#;
+        let mut prefs: Preferences = serde_json::from_str(raw).unwrap();
+        assert_eq!(prefs.output().supported_rates, vec![44_100, 48_000, 96_000]);
+
+        // A config from before supported rates allows any.
+        prefs.active_device_config = Some("old".into());
+        assert!(prefs.device_configs[1].supported_rates.is_empty());
+        assert!(prefs.output().supported_rates.is_empty());
+
+        // And the field round-trips under its name.
+        let back = serde_json::to_value(&prefs).unwrap();
+        assert_eq!(
+            back["deviceConfigs"][0]["supportedRates"],
+            serde_json::json!([44100, 48000, 96000])
+        );
+        assert_eq!(back["deviceConfigs"][1]["supportedRates"], serde_json::json!([]));
     }
 
     #[test]

@@ -33,7 +33,8 @@ engine and a **parametric EQ**.
   another one on the network: it is one more device config, and the queue,
   transport, volume, scrobbling and media keys keep working from Reverb
 - **Settings** — device configs (named output setups: device, exclusive
-  access, sample-rate matching — switch between them in one click),
+  access, sample-rate matching within the rates the device supports —
+  switch between them in one click),
   streaming quality (original /
   MP3 320/192/128 transcoding), ReplayGain (track/album, pre-amp, clip
   protection), scrobbling toggle, library rescan, accent color, startup view,

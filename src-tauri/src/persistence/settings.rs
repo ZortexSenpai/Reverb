@@ -48,8 +48,8 @@ pub struct DeviceConfig {
     pub device: Option<String>,
     /// Switch the device to each track's native sample rate (bit-perfect).
     pub match_source_rate: bool,
-    /// The sample rates, in Hz, the device can run at: rate matching picks
-    /// the nearest of them for a track whose own rate is not one (see
+    /// The sample rates, in Hz, the device can run at: rate matching plays a
+    /// track whose own rate is not one at 44.1 kHz (see
     /// `reverb_core::audio::engine::output_rate_for`). Empty = any. Means
     /// nothing without `match_source_rate`.
     pub supported_rates: Vec<u32>,

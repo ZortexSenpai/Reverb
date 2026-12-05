@@ -505,9 +505,9 @@ export interface DeviceConfig {
   /** Switch the device to each track's native sample rate (bit-perfect). */
   matchSourceRate: boolean;
   /**
-   * The sample rates, in Hz, the device can run at: rate matching picks the
-   * nearest of them for a track whose own rate is not one. Empty = any. Means
-   * nothing without `matchSourceRate`.
+   * The sample rates, in Hz, the device can run at: rate matching plays a
+   * track whose own rate is not one at 44.1 kHz. Empty = any. Means nothing
+   * without `matchSourceRate`.
    */
   supportedRates: number[];
   /** Take the output device exclusively (macOS hog mode / WASAPI exclusive). */

@@ -144,9 +144,9 @@ pub struct OutputSettings {
     pub device: Option<String>,
     /// Switch the device to each track's native sample rate (bit-perfect).
     pub auto_rate: bool,
-    /// The rates the device can run at, for `auto_rate` to pick from when a
-    /// track's own is not among them (see [`output_rate_for`]). Empty = any:
-    /// every track asks for its own rate.
+    /// The rates the device can run at under `auto_rate`: a track at any
+    /// other rate plays at [`FALLBACK_RATE`] (see [`output_rate_for`]).
+    /// Empty = any: every track asks for its own rate.
     pub supported_rates: Vec<u32>,
     /// Hold the device exclusively: hog mode on macOS, WASAPI exclusive mode
     /// on Windows, the raw `hw:` alias of a direct device on Linux.
@@ -158,28 +158,23 @@ pub struct OutputSettings {
     pub locked: bool,
 }
 
+/// The rate auto-rate runs the device at for a track whose own rate the
+/// device is not marked as supporting: the CD rate.
+pub const FALLBACK_RATE: u32 = 44_100;
+
 /// The rate auto-rate runs the device at for a track at `source` Hz, given the
 /// rates the device can run at (`supported`; empty = any, so always `source`).
 ///
-/// A supported `source` is played as it is. Otherwise the conversion that
-/// costs least: a rate from the track's own family — a whole multiple or
-/// fraction of it, as 88.2 kHz is of 44.1 kHz and 48 kHz is not — since a
-/// whole ratio is the cleanest conversion there is, and within it the lowest
-/// rate above the track's, which keeps all of it, before the highest below.
-/// Only then a rate from the other family, by the same order.
+/// A supported `source` is played as it is; anything else at
+/// [`FALLBACK_RATE`], whether or not that is marked too. A device that turns
+/// it down stays at its own rate and the track is resampled to that, as after
+/// any switch that fails.
 pub fn output_rate_for(source: u32, supported: &[u32]) -> u32 {
-    if source == 0 || supported.is_empty() || supported.contains(&source) {
-        return source;
+    if supported.is_empty() || supported.contains(&source) {
+        source
+    } else {
+        FALLBACK_RATE
     }
-    let rates = || supported.iter().copied().filter(|&rate| rate > 0);
-    let same_family = |rate: u32| rate.max(source).is_multiple_of(rate.min(source));
-    let nearest = |candidates: Vec<u32>| {
-        let above = candidates.iter().copied().filter(|&rate| rate > source).min();
-        above.or_else(|| candidates.iter().copied().filter(|&rate| rate < source).max())
-    };
-    nearest(rates().filter(|&rate| same_family(rate)).collect())
-        .or_else(|| nearest(rates().collect()))
-        .unwrap_or(source)
 }
 
 #[derive(Clone)]
@@ -719,7 +714,7 @@ impl Engine {
         match self.open_track(&src) {
             Ok(mut current) => {
                 // Bit-perfect: run the device at the track's native rate, or
-                // the nearest one it supports.
+                // the fallback rate when the device cannot take it.
                 let source_rate = current.decoder.sample_rate();
                 let target_rate = self.output_rate_for(source_rate);
                 if self.auto_rate && target_rate != self.output.sample_rate {
@@ -1404,8 +1399,8 @@ impl Engine {
                     // Different native rate under auto-rate: park the track
                     // until the ring drains so the device can re-clock first
                     // (a brief silence instead of resampling). A track the
-                    // device cannot run at, whose nearest supported rate is
-                    // the one playing now, just resamples, gaplessly.
+                    // device cannot run at, arriving while the fallback rate
+                    // is playing, just resamples, gaplessly.
                     if self.auto_rate
                         && self.output_rate_for(current.decoder.sample_rate())
                             != self.output.sample_rate
@@ -1923,7 +1918,7 @@ mod tests {
 
     const ANY: &[u32] = &[];
     const CD_AND_DVD: &[u32] = &[44_100, 48_000];
-    const NO_44K_FAMILY: &[u32] = &[48_000, 96_000, 192_000];
+    const NO_CD_RATE: &[u32] = &[48_000, 96_000, 192_000];
 
     #[test]
     fn with_no_rates_marked_every_track_asks_for_its_own() {
@@ -1934,33 +1929,17 @@ mod tests {
     #[test]
     fn a_supported_rate_plays_as_it_is() {
         assert_eq!(output_rate_for(48_000, CD_AND_DVD), 48_000);
-        assert_eq!(output_rate_for(96_000, NO_44K_FAMILY), 96_000);
+        assert_eq!(output_rate_for(96_000, NO_CD_RATE), 96_000);
     }
 
     #[test]
-    fn an_unsupported_rate_stays_in_its_family() {
-        // Down by a whole ratio rather than across to a nearer rate.
+    fn an_unsupported_rate_plays_at_44_1_khz() {
         assert_eq!(output_rate_for(88_200, &[44_100, 48_000, 96_000]), 44_100);
-        assert_eq!(output_rate_for(192_000, CD_AND_DVD), 48_000);
-        assert_eq!(output_rate_for(176_400, &[44_100, 88_200, 96_000]), 88_200);
-        // Up, keeping all of it, when the family has a rate above.
-        assert_eq!(output_rate_for(44_100, &[48_000, 88_200, 176_400]), 88_200);
-        assert_eq!(output_rate_for(22_050, CD_AND_DVD), 44_100);
-    }
-
-    #[test]
-    fn with_no_rate_of_its_family_the_lowest_above_wins() {
-        assert_eq!(output_rate_for(44_100, NO_44K_FAMILY), 48_000);
-        assert_eq!(output_rate_for(88_200, NO_44K_FAMILY), 96_000);
-        // Nothing above: the highest there is.
-        assert_eq!(output_rate_for(352_800, NO_44K_FAMILY), 192_000);
-    }
-
-    #[test]
-    fn nonsense_rates_are_ignored() {
-        assert_eq!(output_rate_for(44_100, &[0]), 44_100);
-        assert_eq!(output_rate_for(44_100, &[0, 48_000]), 48_000);
-        assert_eq!(output_rate_for(0, CD_AND_DVD), 0);
+        assert_eq!(output_rate_for(192_000, CD_AND_DVD), 44_100);
+        // Even with a nearer rate marked.
+        assert_eq!(output_rate_for(96_000, &[44_100, 88_200, 192_000]), 44_100);
+        // And even when 44.1 kHz is not marked itself.
+        assert_eq!(output_rate_for(88_200, NO_CD_RATE), 44_100);
     }
 
     #[test]

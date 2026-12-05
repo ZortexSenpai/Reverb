@@ -515,7 +515,7 @@ export const de: Messages = {
     "Taktet den DAC auf die native Rate jedes Titels für bit-perfect Ausgabe. Titel mit abweichender Rate gehen mit einer kurzen Stille statt lückenlos ineinander über; Überblendungen resampeln weiterhin. Erfordert exklusiven Zugriff unter Windows, und unter Linux muss der Audioserver den Ratenwechsel zulassen — der Signalweg zeigt ohnehin an, wann resampelt wird.",
   "settings.supportedRates": "Unterstützte Abtastraten",
   "settings.supportedRatesHint":
-    "Die Raten, mit denen das Gerät laufen kann. Ein Titel mit einer anderen Rate wird auf die nächstgelegene davon umgerechnet, zuerst aus seiner eigenen Familie (44,1, 88,2, 176,4 kHz oder 48, 96, 192 kHz), was am saubersten umrechnet. Ist keine gewählt, fordert jeder Titel seine eigene Rate an.",
+    "Die Raten, mit denen das Gerät laufen kann. Ein Titel mit einer anderen Rate wird mit 44,1 kHz abgespielt. Ist keine gewählt, fordert jeder Titel seine eigene Rate an.",
   "settings.supportedRatesUnavailable":
     "„Abtastrate der Quelle übernehmen“ einschalten, um sie zu wählen. Ohne das bleibt das Gerät bei seiner eigenen Rate.",
   "settings.supportedRatesAny": "Jede Rate",

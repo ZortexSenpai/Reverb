@@ -539,7 +539,7 @@ export const en = {
     "Re-clocks the DAC to each track's native rate for bit-perfect output. Different-rate tracks transition with a brief silence instead of gapless; crossfade transitions keep resampling. Needs exclusive access on Windows, and on Linux the audio server has to allow rate switching — the signal path shows when it is resampling anyway.",
   "settings.supportedRates": "Supported sample rates",
   "settings.supportedRatesHint":
-    "The rates the device can run at. A track at any other rate is converted to the nearest of them, from its own family first (44.1, 88.2, 176.4 kHz or 48, 96, 192 kHz), which converts cleanest. With none picked, every track asks for its own rate.",
+    "The rates the device can run at. A track at any other rate plays at 44.1 kHz. With none picked, every track asks for its own rate.",
   "settings.supportedRatesUnavailable":
     "Turn on Match source sample rate to pick them. Without it, the device stays at its own rate.",
   "settings.supportedRatesAny": "Any rate",

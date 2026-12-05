@@ -2,6 +2,7 @@
 // These helpers return preference patches; the prefs store persists them, and
 // the backend reopens the output when the setup they describe changes.
 
+import { formatSampleRate } from "./format";
 import type { T } from "./i18n/core";
 import type { DeviceConfig, HqPlayerEndpoint, OutputDevice, Preferences } from "./subsonic/types";
 
@@ -14,6 +15,14 @@ export const AUDIO_PATH = `/settings#${AUDIO_SECTION_ID}`;
  * Config ids are nanoids or UUIDs, so none can be this.
  */
 export const STARTUP_SYSTEM_DEFAULT = "system-default";
+
+/**
+ * The rates a device config can be marked as supporting, in Hz: the 44.1 kHz
+ * and 48 kHz families, from CD up to 8× and DXD.
+ */
+export const SAMPLE_RATES = [
+  44_100, 48_000, 88_200, 96_000, 176_400, 192_000, 352_800, 384_000,
+] as const;
 
 /** The port HQPlayer listens for control on unless told otherwise. */
 export const HQPLAYER_DEFAULT_PORT = 4321;
@@ -144,9 +153,23 @@ export function deviceConfigSummary(
     device,
     config.exclusiveOutput ? t("settings.configExclusive") : t("settings.configShared"),
   ];
-  if (config.matchSourceRate) parts.push(t("settings.configMatchRate"));
+  if (config.matchSourceRate) {
+    parts.push(t("settings.configMatchRate"));
+    if (config.supportedRates.length > 0) parts.push(supportedRatesText(config.supportedRates, t));
+  }
   if (config.lockDevice) parts.push(t("settings.configLocked"));
   return { text: parts.join(" · "), missing };
+}
+
+/**
+ * "44.1/48.0/96.0 kHz": the rates a config is marked as supporting, lowest
+ * first, quoted in kHz like every rate in the UI.
+ */
+export function supportedRatesText(rates: number[], t: T): string {
+  const kHz = [...rates]
+    .sort((a, b) => a - b)
+    .map((hz) => formatSampleRate(hz, t).replace(/ kHz$/, ""));
+  return `${kHz.join("/")} kHz`;
 }
 
 /** Whether a config's device is plugged in. Unknown counts as yes. */

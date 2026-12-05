@@ -537,6 +537,12 @@ export const en = {
   "settings.matchRate": "Match source sample rate",
   "settings.matchRateHint":
     "Re-clocks the DAC to each track's native rate for bit-perfect output. Different-rate tracks transition with a brief silence instead of gapless; crossfade transitions keep resampling. Needs exclusive access on Windows, and on Linux the audio server has to allow rate switching — the signal path shows when it is resampling anyway.",
+  "settings.supportedRates": "Supported sample rates",
+  "settings.supportedRatesHint":
+    "The rates the device can run at. A track at any other rate is converted to the nearest of them, from its own family first (44.1, 88.2, 176.4 kHz or 48, 96, 192 kHz), which converts cleanest. With none picked, every track asks for its own rate.",
+  "settings.supportedRatesUnavailable":
+    "Turn on Match source sample rate to pick them. Without it, the device stays at its own rate.",
+  "settings.supportedRatesAny": "Any rate",
   "settings.exclusive": "Exclusive access",
   "settings.exclusiveHint":
     "No other app can play through the device while Reverb holds it — hog mode on macOS, WASAPI exclusive mode on Windows. On Linux, pick a (direct) output device above; this then addresses it strictly, with no ALSA conversion.",

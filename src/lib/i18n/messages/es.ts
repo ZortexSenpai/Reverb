@@ -513,6 +513,12 @@ export const es: Messages = {
   "settings.matchRate": "Seguir la frecuencia de la fuente",
   "settings.matchRateHint":
     "Reajusta el reloj del DAC a la frecuencia nativa de cada pista para una salida bit-perfect. Las pistas con frecuencias distintas se enlazan con un breve silencio en lugar de sin pausa; los fundidos encadenados siguen remuestreando. Requiere acceso exclusivo en Windows, y en Linux el servidor de audio debe permitir el cambio de frecuencia: la ruta de señal indica de todos modos cuándo está remuestreando.",
+  "settings.supportedRates": "Frecuencias compatibles",
+  "settings.supportedRatesHint":
+    "Las frecuencias a las que puede funcionar el dispositivo. Una pista con otra frecuencia se convierte a la más cercana de ellas, primero de su propia familia (44,1, 88,2, 176,4 kHz o 48, 96, 192 kHz), que es la conversión más limpia. Si no eliges ninguna, cada pista pide su propia frecuencia.",
+  "settings.supportedRatesUnavailable":
+    "Activa «Seguir la frecuencia de la fuente» para elegirlas. Sin ello, el dispositivo se queda en su propia frecuencia.",
+  "settings.supportedRatesAny": "Cualquiera",
   "settings.exclusive": "Acceso exclusivo",
   "settings.exclusiveHint":
     "Ninguna otra aplicación puede reproducir a través del dispositivo mientras Reverb lo retiene: hog mode en macOS, modo exclusivo de WASAPI en Windows. En Linux, elige arriba un dispositivo (directo); entonces se direcciona de forma estricta, sin conversión de ALSA.",

@@ -56,6 +56,10 @@ fn main() {
         OutputSettings {
             device,
             auto_rate: std::env::var("REVERB_AUTO_RATE").is_ok(),
+            // Comma-separated Hz, e.g. REVERB_RATES=44100,48000; unset = any.
+            supported_rates: std::env::var("REVERB_RATES")
+                .map(|rates| rates.split(',').filter_map(|r| r.trim().parse().ok()).collect())
+                .unwrap_or_default(),
             exclusive: std::env::var("REVERB_EXCLUSIVE").is_ok(),
             locked: std::env::var("REVERB_LOCKED").is_ok(),
         },

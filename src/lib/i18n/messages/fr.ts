@@ -514,6 +514,12 @@ export const fr: Messages = {
   "settings.matchRate": "Suivre la fréquence de la source",
   "settings.matchRateHint":
     "Recale l'horloge du DAC sur la fréquence native de chaque morceau pour une sortie bit-perfect. Les morceaux de fréquences différentes s'enchaînent avec un bref silence au lieu d'être sans blanc ; les fondus enchaînés continuent de rééchantillonner. Nécessite l'accès exclusif sous Windows, et sous Linux le serveur audio doit autoriser le changement de fréquence — la chaîne du signal indique de toute façon quand il rééchantillonne.",
+  "settings.supportedRates": "Fréquences prises en charge",
+  "settings.supportedRatesHint":
+    "Les fréquences auxquelles le périphérique peut fonctionner. Un morceau à une autre fréquence est converti vers la plus proche d’entre elles, de sa propre famille d’abord (44,1, 88,2, 176,4 kHz ou 48, 96, 192 kHz), ce qui donne la conversion la plus propre. Si aucune n’est choisie, chaque morceau demande sa propre fréquence.",
+  "settings.supportedRatesUnavailable":
+    "Activez « Suivre la fréquence de la source » pour les choisir. Sans cela, le périphérique reste à sa propre fréquence.",
+  "settings.supportedRatesAny": "Toutes",
   "settings.exclusive": "Accès exclusif",
   "settings.exclusiveHint":
     "Aucune autre application ne peut jouer sur le périphérique tant que Reverb le détient — hog mode sur macOS, mode exclusif WASAPI sur Windows. Sous Linux, choisissez un périphérique (direct) ci-dessus ; il est alors adressé strictement, sans conversion ALSA.",

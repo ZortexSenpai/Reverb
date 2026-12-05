@@ -144,6 +144,10 @@ pub struct OutputSettings {
     pub device: Option<String>,
     /// Switch the device to each track's native sample rate (bit-perfect).
     pub auto_rate: bool,
+    /// The rates the device can run at, for `auto_rate` to pick from when a
+    /// track's own is not among them (see [`output_rate_for`]). Empty = any:
+    /// every track asks for its own rate.
+    pub supported_rates: Vec<u32>,
     /// Hold the device exclusively: hog mode on macOS, WASAPI exclusive mode
     /// on Windows, the raw `hw:` alias of a direct device on Linux.
     pub exclusive: bool,
@@ -152,6 +156,30 @@ pub struct OutputSettings {
     /// forgetting it; when it will not open exclusively, share it rather than
     /// play elsewhere. Means nothing for the system default.
     pub locked: bool,
+}
+
+/// The rate auto-rate runs the device at for a track at `source` Hz, given the
+/// rates the device can run at (`supported`; empty = any, so always `source`).
+///
+/// A supported `source` is played as it is. Otherwise the conversion that
+/// costs least: a rate from the track's own family — a whole multiple or
+/// fraction of it, as 88.2 kHz is of 44.1 kHz and 48 kHz is not — since a
+/// whole ratio is the cleanest conversion there is, and within it the lowest
+/// rate above the track's, which keeps all of it, before the highest below.
+/// Only then a rate from the other family, by the same order.
+pub fn output_rate_for(source: u32, supported: &[u32]) -> u32 {
+    if source == 0 || supported.is_empty() || supported.contains(&source) {
+        return source;
+    }
+    let rates = || supported.iter().copied().filter(|&rate| rate > 0);
+    let same_family = |rate: u32| rate.max(source).is_multiple_of(rate.min(source));
+    let nearest = |candidates: Vec<u32>| {
+        let above = candidates.iter().copied().filter(|&rate| rate > source).min();
+        above.or_else(|| candidates.iter().copied().filter(|&rate| rate < source).max())
+    };
+    nearest(rates().filter(|&rate| same_family(rate)).collect())
+        .or_else(|| nearest(rates().collect()))
+        .unwrap_or(source)
 }
 
 #[derive(Clone)]
@@ -313,6 +341,8 @@ struct Engine {
     crossfade_ms: u64,
     /// Switch the output device to each track's native rate (bit-perfect).
     auto_rate: bool,
+    /// The rates `auto_rate` may switch the device to; empty = any.
+    supported_rates: Vec<u32>,
     exclusive_output: bool,
     /// Play on `preferred_device` or nowhere (see `OutputSettings::locked`).
     locked: bool,
@@ -498,6 +528,7 @@ impl Engine {
             fade: None,
             crossfade_ms: 0,
             auto_rate: false,
+            supported_rates: Vec::new(),
             exclusive_output: false,
             exclusive_access,
             last_output_recovery: Instant::now(),
@@ -687,10 +718,12 @@ impl Engine {
 
         match self.open_track(&src) {
             Ok(mut current) => {
-                // Bit-perfect: run the device at the track's native rate.
+                // Bit-perfect: run the device at the track's native rate, or
+                // the nearest one it supports.
                 let source_rate = current.decoder.sample_rate();
-                if self.auto_rate && source_rate != self.output.sample_rate {
-                    if let Err(e) = self.rebuild_output(Some(source_rate)) {
+                let target_rate = self.output_rate_for(source_rate);
+                if self.auto_rate && target_rate != self.output.sample_rate {
+                    if let Err(e) = self.rebuild_output(Some(target_rate)) {
                         log::warn!("rate switch failed; keeping current output: {e}");
                     }
                     match StereoResampler::new(source_rate, self.output.sample_rate) {
@@ -898,19 +931,21 @@ impl Engine {
     /// Switch device and output mode together, reopening the stream once —
     /// and not at all when nothing changed.
     fn set_output(&mut self, settings: OutputSettings) {
-        let OutputSettings { device, auto_rate, exclusive, locked } = settings;
+        let OutputSettings { device, auto_rate, supported_rates, exclusive, locked } = settings;
         // Locking changes nothing about a stream that is open; it decides what
         // the next open does when the device is not there. Unlocked while
         // waiting, the recovery loop's next try falls back as usual.
         self.locked = locked;
         if self.preferred_device == device
             && self.auto_rate == auto_rate
+            && self.supported_rates == supported_rates
             && self.exclusive_output == exclusive
         {
             return;
         }
         self.preferred_device = device;
         self.auto_rate = auto_rate;
+        self.supported_rates = supported_rates;
         self.exclusive_output = exclusive;
         // Kept for waking; the device stays untouched until then.
         if self.standby {
@@ -972,6 +1007,7 @@ impl Engine {
     /// they go with it, and the fallback runs shared, at its own rate.
     fn drop_lost_device(&mut self) {
         self.auto_rate = false;
+        self.supported_rates.clear();
         self.exclusive_output = false;
         self.exclusive_access = ExclusiveAccess::inactive();
         if let Some(lost) = self.preferred_device.take() {
@@ -1029,6 +1065,12 @@ impl Engine {
             .as_ref()
             .map(|c| c.decoder.sample_rate())
             .or_else(|| self.rate_switch.as_ref().map(|t| t.decoder.sample_rate()))
+            .map(|source_rate| self.output_rate_for(source_rate))
+    }
+
+    /// The rate auto-rate runs the device at for a track at `source_rate`.
+    fn output_rate_for(&self, source_rate: u32) -> u32 {
+        output_rate_for(source_rate, &self.supported_rates)
     }
 
     /// Hold `device`'s card against the sound server, handing back whatever we
@@ -1361,8 +1403,12 @@ impl Engine {
                 Ok(current) => {
                     // Different native rate under auto-rate: park the track
                     // until the ring drains so the device can re-clock first
-                    // (a brief silence instead of resampling).
-                    if self.auto_rate && current.decoder.sample_rate() != self.output.sample_rate
+                    // (a brief silence instead of resampling). A track the
+                    // device cannot run at, whose nearest supported rate is
+                    // the one playing now, just resamples, gaplessly.
+                    if self.auto_rate
+                        && self.output_rate_for(current.decoder.sample_rate())
+                            != self.output.sample_rate
                     {
                         self.rate_switch = Some(current);
                         return;
@@ -1409,7 +1455,7 @@ impl Engine {
         let Some(mut track) = self.rate_switch.take() else { return false };
 
         let source_rate = track.decoder.sample_rate();
-        if let Err(e) = self.rebuild_output(Some(source_rate)) {
+        if let Err(e) = self.rebuild_output(Some(self.output_rate_for(source_rate))) {
             log::warn!("rate switch failed; continuing at {} Hz: {e}", self.output.sample_rate);
         }
         // Target whatever rate the device actually came up at (passthrough
@@ -1874,6 +1920,48 @@ fn downmix_to_stereo(samples: &[f32], channels: usize) -> Vec<f32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const ANY: &[u32] = &[];
+    const CD_AND_DVD: &[u32] = &[44_100, 48_000];
+    const NO_44K_FAMILY: &[u32] = &[48_000, 96_000, 192_000];
+
+    #[test]
+    fn with_no_rates_marked_every_track_asks_for_its_own() {
+        assert_eq!(output_rate_for(44_100, ANY), 44_100);
+        assert_eq!(output_rate_for(352_800, ANY), 352_800);
+    }
+
+    #[test]
+    fn a_supported_rate_plays_as_it_is() {
+        assert_eq!(output_rate_for(48_000, CD_AND_DVD), 48_000);
+        assert_eq!(output_rate_for(96_000, NO_44K_FAMILY), 96_000);
+    }
+
+    #[test]
+    fn an_unsupported_rate_stays_in_its_family() {
+        // Down by a whole ratio rather than across to a nearer rate.
+        assert_eq!(output_rate_for(88_200, &[44_100, 48_000, 96_000]), 44_100);
+        assert_eq!(output_rate_for(192_000, CD_AND_DVD), 48_000);
+        assert_eq!(output_rate_for(176_400, &[44_100, 88_200, 96_000]), 88_200);
+        // Up, keeping all of it, when the family has a rate above.
+        assert_eq!(output_rate_for(44_100, &[48_000, 88_200, 176_400]), 88_200);
+        assert_eq!(output_rate_for(22_050, CD_AND_DVD), 44_100);
+    }
+
+    #[test]
+    fn with_no_rate_of_its_family_the_lowest_above_wins() {
+        assert_eq!(output_rate_for(44_100, NO_44K_FAMILY), 48_000);
+        assert_eq!(output_rate_for(88_200, NO_44K_FAMILY), 96_000);
+        // Nothing above: the highest there is.
+        assert_eq!(output_rate_for(352_800, NO_44K_FAMILY), 192_000);
+    }
+
+    #[test]
+    fn nonsense_rates_are_ignored() {
+        assert_eq!(output_rate_for(44_100, &[0]), 44_100);
+        assert_eq!(output_rate_for(44_100, &[0, 48_000]), 48_000);
+        assert_eq!(output_rate_for(0, CD_AND_DVD), 0);
+    }
 
     #[test]
     fn only_a_real_device_takeover_forces_the_release_then_open_ordering() {

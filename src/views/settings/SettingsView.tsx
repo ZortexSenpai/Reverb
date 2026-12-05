@@ -48,6 +48,7 @@ import {
   hqplayerAddress,
   isConnected,
   parsePort,
+  SAMPLE_RATES,
   saveDeviceConfig,
   STARTUP_SYSTEM_DEFAULT,
   startupDeviceConfig,
@@ -391,6 +392,7 @@ function blankDeviceConfig(): DeviceConfig {
     name: "",
     device: null,
     matchSourceRate: false,
+    supportedRates: [],
     exclusiveOutput: false,
     lockDevice: false,
     hqplayer: null,
@@ -680,6 +682,7 @@ function DeviceConfigDialog({
         name,
         device: null,
         matchSourceRate: false,
+        supportedRates: [],
         exclusiveOutput: false,
         lockDevice: false,
         hqplayer: endpoint,
@@ -796,6 +799,26 @@ function DeviceConfigDialog({
                       <Toggle
                         checked={draft.matchSourceRate}
                         onChange={(matchSourceRate) => update({ matchSourceRate })}
+                      />
+                    </SettingRow>
+                    <SettingRow
+                      label={t("settings.supportedRates")}
+                      hint={
+                        draft.matchSourceRate
+                          ? t("settings.supportedRatesHint")
+                          : t("settings.supportedRatesUnavailable")
+                      }
+                    >
+                      <MultiSelect
+                        label={t("settings.supportedRates")}
+                        options={SAMPLE_RATES.map((hz) => ({
+                          value: String(hz),
+                          label: formatSampleRate(hz, t),
+                        }))}
+                        selected={draft.supportedRates.map(String)}
+                        onChange={(rates) => update({ supportedRates: rates.map(Number) })}
+                        emptyLabel={t("settings.supportedRatesAny")}
+                        disabled={!draft.matchSourceRate}
                       />
                     </SettingRow>
                     <SettingRow

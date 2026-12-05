@@ -49,7 +49,7 @@ export function PlayerBar() {
 
   return (
     <footer
-      className={`relative flex h-[84px] shrink-0 items-center gap-4 px-4 ${
+      className={`player-bar relative flex h-[84px] shrink-0 items-center gap-4 px-4 ${
         liquid ? "glass rounded-2xl" : "classic-panel border-t border-edge"
       }`}
     >

@@ -15,6 +15,7 @@ import {
   Maximize2,
   Palette,
   Pencil,
+  Play,
   Plus,
   Radio,
   RefreshCw,
@@ -64,6 +65,7 @@ import {
   statsReadsFrom,
   useServices,
 } from "../../lib/scrobbleServices";
+import { PLAY_BUTTON_DESIGNS, themePlayButton } from "../../lib/playButton";
 import { themeArt } from "../../lib/themes/genshin";
 import {
   downloadedUpdate,
@@ -84,6 +86,7 @@ import type {
   NowPlayingAlign,
   NowPlayingBackdrop,
   OutputDevice,
+  PlayButtonStyle,
   ReplayGainMode,
   SeekBarStyle,
   SeekBarThickness,
@@ -120,7 +123,7 @@ function SectionCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mt-4 p-5 first:mt-0">
+    <section className="settings-section mt-4 p-5 first:mt-0">
       <h2 className="mb-4 flex items-center gap-2 text-sm font-semibold text-dim">
         <Icon className="size-4" /> {title}
       </h2>
@@ -1037,7 +1040,10 @@ function HqPlayerFields({
 function ThemeSwatch({ theme }: { theme: string }) {
   const art = themeArt(theme);
   return (
-    <span data-theme={theme} className="relative flex h-20 gap-1.5 overflow-hidden rounded-md bg-bg p-2">
+    <span
+      data-theme={theme}
+      className="theme-swatch relative flex h-20 gap-1.5 overflow-hidden rounded-md bg-bg p-2"
+    >
       <span className="w-1/6 rounded bg-surface-2" />
       <span className="flex flex-1 flex-col gap-1.5 rounded bg-surface p-2">
         <span className="h-1 w-3/5 rounded-full bg-text" />
@@ -1142,6 +1148,58 @@ function ThemePicker({
           </div>
         </div>
       ))}
+    </div>
+  );
+}
+
+/**
+ * Play button designs, each previewed as the button itself: a real
+ * `.play-button` with its design stamped on, so globals.css draws it exactly
+ * as the player does. "Match theme" previews what the current theme brings.
+ */
+function PlayButtonPicker({
+  value,
+  theme,
+  onSelect,
+}: {
+  value: PlayButtonStyle;
+  theme: string;
+  onSelect: (style: PlayButtonStyle) => void;
+}) {
+  const t = useT();
+  const options: PlayButtonStyle[] = ["theme", ...PLAY_BUTTON_DESIGNS];
+  return (
+    <div
+      className="mt-3 grid gap-2"
+      style={{ gridTemplateColumns: "repeat(auto-fill, minmax(6.5rem, 1fr))" }}
+    >
+      {options.map((style) => {
+        const selected = value === style;
+        return (
+          <button
+            key={style}
+            onClick={() => onSelect(style)}
+            aria-pressed={selected}
+            className={`flex cursor-pointer flex-col items-center gap-2.5 rounded-lg border px-2 pt-3.5 pb-2 transition-colors ${
+              selected
+                ? "border-accent bg-surface-2"
+                : "border-edge hover:border-faint hover:bg-surface-2/50"
+            }`}
+          >
+            <span
+              aria-hidden
+              data-design={style === "theme" ? themePlayButton(theme) : style}
+              className="play-button pointer-events-none flex size-10 items-center justify-center rounded-full bg-text text-bg"
+            >
+              <Play className="ml-0.5 size-5 fill-current" />
+            </span>
+            <span className="flex w-full items-center justify-center gap-1 text-xs">
+              <span className="truncate">{t(`playButton.${style}` as MessageKey)}</span>
+              {selected && <Check className="size-3 shrink-0 text-accent" />}
+            </span>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -1276,6 +1334,15 @@ function AppearanceSection() {
           ))}
         </select>
       </SettingRow>
+      <div className="py-2">
+        <div className="text-sm">{t("settings.playButton")}</div>
+        <div className="mt-0.5 text-xs text-faint">{t("settings.playButtonHint")}</div>
+        <PlayButtonPicker
+          value={prefs.playButtonStyle}
+          theme={prefs.theme}
+          onSelect={(playButtonStyle) => set({ playButtonStyle })}
+        />
+      </div>
       <SettingRow label={t("settings.seekBar")} hint={t("settings.seekBarHint")}>
         <select
           className={selectClass}

@@ -201,7 +201,7 @@ export function SongTableHeaderRow({
   const t = useT();
   return (
     <div
-      className={`mx-4 grid items-center gap-x-3 border-b border-edge px-3 pb-2 ${className}`}
+      className={`song-table-head mx-4 grid items-center gap-x-3 border-b border-edge px-3 pb-2 ${className}`}
       style={{ gridTemplateColumns: gridTemplate }}
     >
       <span className="text-center text-[11px] font-semibold text-faint">#</span>
@@ -256,7 +256,7 @@ function SongRow({
 
   return (
     <div
-      className={`group grid h-full items-center gap-x-3 rounded-md px-3 transition-colors select-none ${
+      className={`song-row group grid h-full items-center gap-x-3 rounded-md px-3 transition-colors select-none ${
         selected ? "bg-surface-2 ring-1 ring-accent/40 ring-inset" : "hover:bg-surface"
       } ${isCurrent && !selected ? "bg-surface" : ""}`}
       style={{ gridTemplateColumns: gridTemplate }}

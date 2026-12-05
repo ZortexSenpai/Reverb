@@ -117,7 +117,7 @@ function Hero() {
 
   return (
     <section
-      className="relative mx-6 mt-4 overflow-hidden rounded-2xl bg-surface"
+      className="hero relative mx-6 mt-4 overflow-hidden rounded-2xl bg-surface"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -160,7 +160,7 @@ function Hero() {
       >
         <button
           onClick={() => navigate(`/albums/${album.id}`)}
-          className="w-44 shrink-0 cursor-pointer transition-transform hover:scale-[1.02]"
+          className="sleeve w-44 shrink-0 cursor-pointer transition-transform hover:scale-[1.02]"
           aria-label={t("home.openAlbum", { name: album.name })}
         >
           <CoverImage
@@ -177,7 +177,7 @@ function Hero() {
           </div>
           <button
             onClick={() => navigate(`/albums/${album.id}`)}
-            className="mt-2 block max-w-full cursor-pointer truncate text-left text-4xl font-bold tracking-tight text-white hover:underline"
+            className="hero-title mt-2 block max-w-full cursor-pointer truncate text-left text-4xl font-bold tracking-tight text-white hover:underline"
           >
             {album.name}
           </button>
@@ -222,7 +222,7 @@ function Stat({
     <Link
       to={to}
       // Cards share the row: whichever counts the server reports fill it.
-      className="flex min-w-40 flex-1 items-center gap-3 rounded-xl border border-edge bg-surface px-4 py-3 transition-colors hover:border-accent/50 hover:bg-surface-2"
+      className="stat-tile flex min-w-40 flex-1 items-center gap-3 rounded-xl border border-edge bg-surface px-4 py-3 transition-colors hover:border-accent/50 hover:bg-surface-2"
     >
       <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent/12 text-accent">
         <Icon className="size-4.5" />
@@ -315,7 +315,7 @@ function Shelf<T>({
 
   return (
     <section>
-      <div className="flex items-center gap-1 px-6 pb-1">
+      <div className="shelf-head flex items-center gap-1 px-6 pb-1">
         <h2 className="text-lg font-semibold">{title}</h2>
         {onRefresh && (
           <IconButton label={t("home.newPicks")} onClick={onRefresh} className="-my-1">
@@ -479,7 +479,7 @@ function GenreShelf() {
         return (
           <Link
             to={genrePath(g.value)}
-            className="m-3 flex h-24 flex-col justify-between rounded-xl p-3 transition-transform hover:scale-[1.03]"
+            className="genre-tile m-3 flex h-24 flex-col justify-between rounded-xl p-3 transition-transform hover:scale-[1.03]"
             style={{
               background: `linear-gradient(135deg, oklch(0.45 0.1 ${hue}) 0%, oklch(0.28 0.08 ${(hue + 60) % 360}) 100%)`,
             }}
@@ -501,14 +501,14 @@ function PlaylistCard({ playlist }: { playlist: Playlist }) {
   const navigate = useNavigate();
   return (
     <div
-      className="group w-full cursor-pointer rounded-lg p-3 transition-colors hover:bg-surface"
+      className="media-card group w-full cursor-pointer rounded-lg p-3 transition-colors hover:bg-surface"
       onClick={() => navigate(`/playlists/${playlist.id}`)}
     >
       <CoverImage
         coverArt={playlist.coverArt}
         size={300}
         alt={playlist.name}
-        className="rounded-md"
+        className="card-art rounded-md"
       />
       <div className="mt-2 truncate text-sm font-medium">{playlist.name}</div>
       <div className="truncate text-xs text-dim">

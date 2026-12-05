@@ -22,15 +22,15 @@ export function AlbumCard({ album }: { album: Album }) {
   return (
     <AlbumContextMenu album={album}>
       <div
-        className="group w-full cursor-pointer rounded-lg p-3 transition-colors hover:bg-surface"
+        className="media-card group w-full cursor-pointer rounded-lg p-3 transition-colors hover:bg-surface"
         onClick={() => navigate(`/albums/${album.id}`)}
       >
-        <div className="relative">
+        <div className="card-art relative">
           <CoverImage coverArt={album.coverArt} size={300} alt={album.name} className="rounded-md" />
           <button
             aria-label={t("table.playSong", { title: album.name })}
             onClick={playAlbum}
-            className="absolute right-2 bottom-2 flex size-10 translate-y-1 cursor-pointer items-center justify-center rounded-full bg-accent text-white opacity-0 shadow-lg transition-all group-hover:translate-y-0 group-hover:opacity-100 hover:scale-105 hover:bg-accent-bright"
+            className="card-play absolute right-2 bottom-2 flex size-10 translate-y-1 cursor-pointer items-center justify-center rounded-full bg-accent text-white opacity-0 shadow-lg transition-all group-hover:translate-y-0 group-hover:opacity-100 hover:scale-105 hover:bg-accent-bright"
           >
             <Play className="ml-0.5 size-5 fill-current" />
           </button>

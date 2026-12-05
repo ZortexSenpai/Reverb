@@ -96,13 +96,13 @@ export function Sidebar() {
   const items = visibleNavItems(usePrefsStore((s) => s.prefs.hiddenNavItems));
   return (
     <nav
-      className={`flex w-52 shrink-0 flex-col ${
+      className={`sidebar flex w-52 shrink-0 flex-col ${
         liquid ? "glass rounded-2xl" : "classic-panel border-r border-edge"
       }`}
     >
       <div className="flex items-center gap-2 px-4 pt-4 pb-6">
         <Logo className="size-7" />
-        <span className="text-lg font-semibold tracking-tight">Reverb</span>
+        <span className="brand text-lg font-semibold tracking-tight">Reverb</span>
       </div>
       <div className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-2">
         {items.map(({ to, labelKey, icon: Icon }) => (
@@ -110,7 +110,7 @@ export function Sidebar() {
             key={to}
             to={to}
             className={({ isActive }) =>
-              `flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors ${
+              `nav-link flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors ${
                 isActive
                   ? "glass-active bg-surface-2 font-medium text-text"
                   : "glass-hover text-dim hover:bg-surface-2/60 hover:text-text"
@@ -130,7 +130,7 @@ export function Sidebar() {
         <NavLink
           to="/settings"
           className={({ isActive }) =>
-            `flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors ${
+            `nav-link flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors ${
               isActive
                 ? "glass-active bg-surface-2 font-medium text-text"
                 : "glass-hover text-dim hover:bg-surface-2/60 hover:text-text"

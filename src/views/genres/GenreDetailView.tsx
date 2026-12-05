@@ -68,7 +68,7 @@ export function GenreDetailView() {
     <div className="flex h-full flex-col">
       <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto">
         {/* Hero: artwork from the genre's first album, blurred into a backdrop. */}
-        <div className="relative overflow-hidden">
+        <div className="detail-head relative overflow-hidden">
           <div
             className="absolute inset-0 scale-125 bg-cover bg-center blur-3xl brightness-[0.30] saturate-150"
             style={{ backgroundImage: `url(${artUrl(covers[0], 300)})` }}

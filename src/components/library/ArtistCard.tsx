@@ -10,14 +10,14 @@ export function ArtistCard({ artist }: { artist: Artist }) {
   return (
     <ArtistContextMenu artist={artist}>
       <div
-        className="group w-full cursor-pointer rounded-lg p-3 transition-colors hover:bg-surface"
+        className="media-card group w-full cursor-pointer rounded-lg p-3 transition-colors hover:bg-surface"
         onClick={() => navigate(`/artists/${artist.id}`)}
       >
         <CoverImage
           coverArt={artist.coverArt}
           size={300}
           alt={artist.name}
-          className="rounded-full"
+          className="card-art rounded-full"
         />
         <div className="mt-2 truncate text-center text-sm font-medium">{artist.name}</div>
         <div className="truncate text-center text-xs text-dim">

@@ -389,6 +389,12 @@ export type NowPlayingAlign = "center" | "left";
 export type SeekBarStyle = "line" | "wave" | "bars";
 export type SeekBarThickness = "thin" | "medium" | "thick";
 
+/**
+ * The player's big play button: one of the designs, or "theme" for the one
+ * the current theme brings (see lib/playButton.ts).
+ */
+export type PlayButtonStyle = "theme" | "circle" | "orb" | "record" | "square" | "sticker";
+
 export interface Preferences {
   theme: string;
   /**
@@ -437,6 +443,8 @@ export interface Preferences {
   showOutputPicker: boolean;
   /** Show the button that opens the parametric EQ in the player bar. */
   showEqButton: boolean;
+  /** Design of the play button in the player and full-screen player. */
+  playButtonStyle: PlayButtonStyle;
   streamingFormat: StreamingFormat;
   replayGain: ReplayGainSettings;
   /** Crossfade between tracks in seconds (0 = gapless). */

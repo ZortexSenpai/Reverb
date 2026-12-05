@@ -118,7 +118,7 @@ export function ArtistDetailView() {
   return (
     <div className="h-full overflow-y-auto">
       {/* Hero */}
-      <div className="relative overflow-hidden">
+      <div className="detail-head relative overflow-hidden">
         <div
           className="absolute inset-0 scale-125 bg-cover bg-center blur-3xl brightness-[0.30] saturate-150"
           style={{ backgroundImage: `url(${artUrl(artist.coverArt, 300)})` }}

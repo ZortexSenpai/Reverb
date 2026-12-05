@@ -109,6 +109,9 @@ pub struct Preferences {
     /// Show the button that opens the parametric EQ in the player bar. On by
     /// default, as it was before it could be hidden.
     pub show_eq_button: bool,
+    /// Design of the big play button: "theme" (whatever the theme brings)
+    /// or "circle" | "orb" | "record" | "square" | "sticker".
+    pub play_button_style: String,
     /// "raw" for the original file, or "mp3-320" / "mp3-192" / "mp3-128"
     /// for server-side transcoding.
     pub streaming_format: String,
@@ -193,6 +196,7 @@ impl Default for Preferences {
             startup_device_config: None,
             show_output_picker: false,
             show_eq_button: true,
+            play_button_style: "theme".into(),
             streaming_format: "raw".into(),
             replay_gain: ReplayGainSettings::default(),
             crossfade_secs: 0,
@@ -436,7 +440,8 @@ mod tests {
             "checkForUpdates": false,
             "discordPresence": true,
             "showOutputPicker": true,
-            "showEqButton": false
+            "showEqButton": false,
+            "playButtonStyle": "record"
         }"#;
         let prefs: Preferences = serde_json::from_str(raw).expect("camelCase names must match");
         assert!(prefs.direct_scrobble);
@@ -451,6 +456,7 @@ mod tests {
         assert!(prefs.discord_presence);
         assert!(prefs.show_output_picker);
         assert!(!prefs.show_eq_button);
+        assert_eq!(prefs.play_button_style, "record");
 
         // ...and come back out under the same names.
         let back = serde_json::to_value(&prefs).unwrap();
@@ -466,6 +472,7 @@ mod tests {
         assert_eq!(back["discordPresence"], serde_json::json!(true));
         assert_eq!(back["showOutputPicker"], serde_json::json!(true));
         assert_eq!(back["showEqButton"], serde_json::json!(false));
+        assert_eq!(back["playButtonStyle"], serde_json::json!("record"));
     }
 
     /// Before ListenBrainz, direct scrobbling was "Last.fm only". A settings
@@ -806,6 +813,7 @@ mod tests {
         assert!(!s.prefs.discord_presence, "Discord presence defaults to off");
         assert!(!s.prefs.show_output_picker, "the player bar output picker defaults to off");
         assert!(s.prefs.show_eq_button, "the player bar EQ button stays shown");
+        assert_eq!(s.prefs.play_button_style, "theme", "the play button follows the theme");
         // And the new shape round-trips.
         let back = serde_json::to_string(&s).unwrap();
         let s2: Settings = serde_json::from_str(&back).unwrap();

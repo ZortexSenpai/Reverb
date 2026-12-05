@@ -1,6 +1,8 @@
 import { Pause, Play, Repeat, Repeat1, Shuffle, SkipBack, SkipForward } from "lucide-react";
 import { useT } from "../../lib/i18n";
+import { resolvePlayButton } from "../../lib/playButton";
 import { usePlayerStore } from "../../stores/playerStore";
+import { usePrefsStore } from "../../stores/prefsStore";
 import { IconButton } from "../ui/Button";
 import { Spinner } from "../ui/Spinner";
 
@@ -11,6 +13,8 @@ export function TransportControls() {
   const repeat = usePlayerStore((s) => s.repeat);
   const hasQueue = usePlayerStore((s) => s.queue.length > 0);
   const { togglePlay, next, previous, toggleShuffle, cycleRepeat } = usePlayerStore.getState();
+  // globals.css draws each design off data-design; data-playing spins the record.
+  const design = usePrefsStore((s) => resolvePlayButton(s.prefs.playButtonStyle, s.prefs.theme));
 
   const playing = state === "playing";
   const buffering = state === "buffering";
@@ -31,10 +35,12 @@ export function TransportControls() {
         aria-label={playing ? t("player.pause") : t("common.play")}
         onClick={togglePlay}
         disabled={!hasQueue && state === "stopped"}
+        data-design={design}
+        data-playing={playing || undefined}
         className="play-button mx-1 flex size-10 cursor-pointer items-center justify-center rounded-full bg-text text-bg transition-transform hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40"
       >
         {buffering ? (
-          <Spinner className="size-5 border-bg/30 border-t-bg" />
+          <Spinner className="size-5 border-current/30 border-t-current" />
         ) : playing ? (
           <Pause className="size-5 fill-current" />
         ) : (

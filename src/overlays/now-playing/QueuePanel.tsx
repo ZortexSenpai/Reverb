@@ -327,7 +327,7 @@ export function QueuePanel() {
           animate={{ x: 0 }}
           exit={{ x: slideX }}
           transition={{ type: "tween", duration: 0.2 }}
-          className={`fixed z-30 flex w-[330px] flex-col ${
+          className={`queue-panel fixed z-30 flex w-[330px] flex-col ${
             liquid
               ? "glass top-3 right-3 bottom-[108px] overflow-hidden rounded-2xl"
               : "top-0 right-0 bottom-[84px] border-l border-edge bg-surface"

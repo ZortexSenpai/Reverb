@@ -13,10 +13,10 @@ export function MixCard({ mix }: { mix: Mix }) {
 
   return (
     <div
-      className="group w-full cursor-pointer rounded-lg p-3 transition-colors hover:bg-surface"
+      className="media-card group w-full cursor-pointer rounded-lg p-3 transition-colors hover:bg-surface"
       onClick={() => navigate(`/mixes/${mix.id}`)}
     >
-      <div className="relative">
+      <div className="card-art relative">
         <GenreMosaic covers={mixCovers(mix)} size={300} className="rounded-md" />
         <button
           aria-label={t("table.playSong", { title })}
@@ -24,7 +24,7 @@ export function MixCard({ mix }: { mix: Mix }) {
             e.stopPropagation();
             usePlayerStore.getState().playContext(mix.songs, 0);
           }}
-          className="absolute right-2 bottom-2 flex size-10 translate-y-1 cursor-pointer items-center justify-center rounded-full bg-accent text-white opacity-0 shadow-lg transition-all group-hover:translate-y-0 group-hover:opacity-100 hover:scale-105 hover:bg-accent-bright"
+          className="card-play absolute right-2 bottom-2 flex size-10 translate-y-1 cursor-pointer items-center justify-center rounded-full bg-accent text-white opacity-0 shadow-lg transition-all group-hover:translate-y-0 group-hover:opacity-100 hover:scale-105 hover:bg-accent-bright"
         >
           <Play className="ml-0.5 size-5 fill-current" />
         </button>

@@ -17,9 +17,9 @@ export function GenreCard({ genre }: { genre: Genre }) {
   return (
     <div
       onClick={() => navigate(genrePath(genre.value))}
-      className="group w-full cursor-pointer p-3"
+      className="media-card group w-full cursor-pointer p-3"
     >
-      <div className="relative overflow-hidden rounded-md ring-1 ring-white/5 transition-all group-hover:ring-accent/40">
+      <div className="card-art relative overflow-hidden rounded-md ring-1 ring-white/5 transition-all group-hover:ring-accent/40">
         <GenreMosaic covers={covers} size={300} />
 
         {/* Scrim has to hold up over pale artwork, so it stays opaque under

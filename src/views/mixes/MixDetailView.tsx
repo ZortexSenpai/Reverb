@@ -70,8 +70,8 @@ export function MixDetailView() {
 
   return (
     <div ref={scrollRef} className="h-full overflow-y-auto">
-      <div className="flex items-end gap-6 bg-gradient-to-b from-surface to-bg px-6 pt-6 pb-6">
-        <div className="relative">
+      <div className="detail-head flex items-end gap-6 bg-gradient-to-b from-surface to-bg px-6 pt-6 pb-6">
+        <div className="sleeve relative">
           <IconButton
             label={t("common.back")}
             onClick={() => navigate(-1)}
